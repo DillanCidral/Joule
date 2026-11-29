@@ -9,7 +9,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-FFC21F?labelColor=1D1B18" alt="License: AGPL-3.0"></a>
 </p>
 
-<p align="center"><img src="docs/images/bandeira-us.png" alt="" height="14"> <strong>English</strong> · <a href="README.pt-BR.md"><img src="docs/images/bandeira-br.png" alt="" height="14"> Português</a> · <a href="README.fr.md"><img src="docs/images/bandeira-fr.png" alt="" height="14"> Français</a> · <a href="README.ru.md"><img src="docs/images/bandeira-ru.png" alt="" height="14"> Русский</a> · <a href="README.zh-TW.md"><img src="docs/images/bandeira-tw.png" alt="" height="14"> 繁體中文</a></p>
+<p align="center"><img src="docs/images/bandeira-us.png" alt="" height="14"> <strong>English</strong> · <a href="README.pt-BR.md"><img src="docs/images/bandeira-br.png" alt="" height="14"> Português</a> · <a href="README.fr.md"><img src="docs/images/bandeira-fr.png" alt="" height="14"> Français</a> · <a href="README.ru.md"><img src="docs/images/bandeira-ru.png" alt="" height="14"> Русский</a> · <a href="README.zh-TW.md"><img src="docs/images/bandeira-tw.png" alt="" height="14"> 繁體中文</a> · <a href="README.tr.md">Türkçe</a></p>
 
 > [!WARNING]
 > **Windows Defender and version 0.2.3.** Since November 20, 2026, Defender
@@ -40,8 +40,8 @@ battery your wireless devices have left. It is free, open source and in
 - **Connect notice**: when a device turns on, Joule shows its battery, on the
   widget or as a Windows notification, with sound if you want.
 - **Low battery alert**, with a limit you choose.
-- **English, Portuguese, French and Russian**: follows the Windows language, and you can
-  switch in Settings. French and Russian were translated by people who use Joule.
+- **Language**: follows Windows by default. You can select English, Portuguese,
+  French, Russian, Traditional Chinese or Turkish in Settings.
 - **Full in green**: devices that report charging turn green on the widget and
   in the tray when they reach 100%.
 - **Summary after updating**: how many devices Joule tracked and how many

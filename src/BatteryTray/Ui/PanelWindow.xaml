@@ -393,9 +393,12 @@
                     <!-- Valor: numero, faixa ou cabo. -->
                     <Grid Grid.Column="3" VerticalAlignment="Center" Margin="12,0,0,0" Opacity="{Binding ValueOpacity}">
                         <StackPanel Orientation="Horizontal" Visibility="{Binding IsPercent, Converter={StaticResource Vis}}">
+                            <TextBlock Text="%" FontSize="13" FontWeight="SemiBold" Foreground="{Binding ValueBrush}" Margin="0,0,1,3"
+                                       VerticalAlignment="Bottom" Visibility="{Binding ShowPercentPrefix, Converter={StaticResource Vis}}" />
                             <TextBlock Text="{Binding Percent}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="20" FontWeight="SemiBold"
                                        Typography.NumeralAlignment="Tabular" Foreground="{Binding ValueBrush}" VerticalAlignment="Bottom" />
-                            <TextBlock Text="%" FontSize="13" FontWeight="SemiBold" Foreground="{Binding ValueBrush}" Margin="1,0,0,3" VerticalAlignment="Bottom" />
+                            <TextBlock Text="%" FontSize="13" FontWeight="SemiBold" Foreground="{Binding ValueBrush}" Margin="1,0,0,3"
+                                       VerticalAlignment="Bottom" Visibility="{Binding ShowPercentSuffix, Converter={StaticResource Vis}}" />
                         </StackPanel>
                         <Border Visibility="{Binding IsBand, Converter={StaticResource Vis}}" CornerRadius="999" Padding="10,3"
                                 Background="{DynamicResource Tile.Fill}">
@@ -686,13 +689,14 @@
                                 <StackPanel Margin="14,12">
                                     <TextBlock Text="{ui:Tr 'Idioma', 'Language'}" />
                                     <Border Style="{StaticResource SegmentTrack}" Margin="0,10,0,0">
-                                        <UniformGrid Columns="3">
+                                        <UniformGrid Columns="4">
                                             <RadioButton x:Name="LanguageAuto" GroupName="Language" Style="{StaticResource Segment}" Padding="4,6" Content="{ui:Tr 'Do Windows', 'Windows'}" />
                                             <RadioButton x:Name="LanguagePt" GroupName="Language" Style="{StaticResource Segment}" Padding="4,6" Content="Português" />
                                             <RadioButton x:Name="LanguageEn" GroupName="Language" Style="{StaticResource Segment}" Padding="4,6" Content="English" />
                                             <RadioButton x:Name="LanguageFr" GroupName="Language" Style="{StaticResource Segment}" Padding="4,6" Content="Français" />
                                             <RadioButton x:Name="LanguageRu" GroupName="Language" Style="{StaticResource Segment}" Padding="4,6" Content="Русский" />
                                             <RadioButton x:Name="LanguageZhTw" GroupName="Language" Style="{StaticResource Segment}" Padding="4,6" Content="繁體中文" />
+                                            <RadioButton x:Name="LanguageTr" GroupName="Language" Style="{StaticResource Segment}" Padding="4,6" Content="Türkçe" />
                                         </UniformGrid>
                                     </Border>
                                     <DockPanel x:Name="LanguageRestart" Margin="0,10,0,0" Visibility="Collapsed">

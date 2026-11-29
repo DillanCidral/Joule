@@ -272,7 +272,7 @@ public sealed class CompxProvider : IStandaloneProvider
             string? product = group.Select(c => c.Product).FirstOrDefault(p => !string.IsNullOrWhiteSpace(p));
             string name = Names.TryGetValue((vid, pid), out var n) ? n
                 : product is not null ? (product.Contains(Brand(vid), StringComparison.OrdinalIgnoreCase) ? product : $"{Brand(vid)} {product}")
-                : $"Mouse {Brand(vid)}";
+                : L.T($"Mouse {Brand(vid)}", $"Mouse {Brand(vid)}");
             BatteryReading reading;
             try { reading = Read(group.ToList()); }
             catch (Exception ex)

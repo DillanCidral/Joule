@@ -318,14 +318,15 @@ public partial class PanelWindow : Window
             SoundSwitch.IsChecked = _settings.NotifySound;
             ListenOnlySwitch.IsChecked = _settings.ListenOnly;
             ThresholdSlider.Value = _settings.LowBatteryThreshold;
-            ThresholdValue.Text = $"{_settings.LowBatteryThreshold}%";
+            ThresholdValue.Text = L.Percent(_settings.LowBatteryThreshold);
             AutostartSwitch.IsChecked = Autostart.IsEnabled();
-            LanguageAuto.IsChecked = _settings.Language is not ("pt" or "en" or "fr" or "ru" or "zh-TW");
+            LanguageAuto.IsChecked = _settings.Language is not ("pt" or "en" or "fr" or "ru" or "zh-TW" or "tr");
             LanguagePt.IsChecked = _settings.Language == "pt";
             LanguageEn.IsChecked = _settings.Language == "en";
             LanguageFr.IsChecked = _settings.Language == "fr";
             LanguageRu.IsChecked = _settings.Language == "ru";
             LanguageZhTw.IsChecked = _settings.Language == "zh-TW";
+            LanguageTr.IsChecked = _settings.Language == "tr";
             LanguageRestart.Visibility = L.Resolve(_settings.Language) != L.Code ? Visibility.Visible : Visibility.Collapsed;
 
             var requested = Theme.Parse(_settings.Appearance);
@@ -343,7 +344,7 @@ public partial class PanelWindow : Window
                 : L.T("Precisa de “Efeitos de transparência” ligado no Windows", "Needs “Transparency effects” turned on in Windows");
             ColorsButton.Visibility = Theme.TransparencyEffects ? Visibility.Collapsed : Visibility.Visible;
             OpacitySlider.Value = _settings.GlassOpacity;
-            OpacityValue.Text = $"{_settings.GlassOpacity}%";
+            OpacityValue.Text = L.Percent(_settings.GlassOpacity);
 
             AppearanceNote.Text = requested != Theme.Current
                 ? L.T("“Efeitos de transparência” estão desligados no Windows, e o Sistema depende deles: usando Sólido.", "“Transparency effects” are off in Windows, and System depends on them: using Solid.")
@@ -424,6 +425,7 @@ public partial class PanelWindow : Window
         LanguageFr.Checked += (_, _) => Changed(() => _settings.Language = "fr");
         LanguageRu.Checked += (_, _) => Changed(() => _settings.Language = "ru");
         LanguageZhTw.Checked += (_, _) => Changed(() => _settings.Language = "zh-TW");
+        LanguageTr.Checked += (_, _) => Changed(() => _settings.Language = "tr");
         RestartButton.Click += (_, _) => RestartRequested?.Invoke();
 
         void SetAppearance(Appearance a) => Changed(() =>
@@ -601,6 +603,8 @@ public sealed class RowItem
     public bool IsBand { get; }
     public bool IsCable { get; }
     public int Percent { get; }
+    public bool ShowPercentPrefix => L.PercentSignFirst;
+    public bool ShowPercentSuffix => !L.PercentSignFirst;
     public string BandLabel { get; }
     public GridLength FillWidth { get; }
     public GridLength RestWidth { get; }

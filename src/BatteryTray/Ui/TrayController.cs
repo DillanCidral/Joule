@@ -496,7 +496,7 @@ public sealed class TrayController : IDisposable
         {
             string line = Line(rows[i]);
             int left = rows.Count - i - 1;
-            string suffix = left > 0 ? $"\n+{left} outros" : "";
+            string suffix = left > 0 ? "\n" + L.T($"+{left} outros", $"+{left} more") : "";
             string candidate = string.Join("\n", lines.Append(line)) + suffix;
             if (candidate.Length > Max)
             {
@@ -513,7 +513,9 @@ public sealed class TrayController : IDisposable
             string name = r.Name.Length > 16 ? r.Name[..16].TrimEnd() : r.Name;
             return r.ValueKind switch
             {
-                ValueKind.Percent => r.IsStale && r.Age is not null ? $"{name} {r.Percent}% ({r.Age.Replace("há ", "").Replace(" ago", "")})" : $"{name} {r.Percent}%",
+                ValueKind.Percent => r.IsStale && r.Age is not null
+                    ? $"{name} {L.Percent(r.Percent)} ({r.Age.Replace("há ", "").Replace(" ago", "")})"
+                    : $"{name} {L.Percent(r.Percent)}",
                 ValueKind.Band => $"{name} {r.BandLabel}",
                 _ => L.T($"{name} no cabo", $"{name} wired"),
             };
@@ -541,7 +543,7 @@ public sealed class TrayController : IDisposable
             if (device.Reading.Percent is int p)
             {
                 low = p < _settings.LowBatteryThreshold;
-                value = $"{p}%";
+                value = L.Percent(p);
                 if (p > _settings.LowBatteryThreshold + 5) _alerted.Remove(device.Key);
             }
             else if (device.Reading.Level is "LOW" or "EMPTY")
@@ -668,7 +670,7 @@ public sealed class TrayController : IDisposable
         d.Reading switch
     {
         { Status: ReadingStatus.Charging } => (L.T("no cabo", "wired"), null, false),
-        { Status: ReadingStatus.Ok, Percent: int p } => ($"{p}%", p, p < _settings.LowBatteryThreshold),
+        { Status: ReadingStatus.Ok, Percent: int p } => (L.Percent(p), p, p < _settings.LowBatteryThreshold),
         { Status: ReadingStatus.Ok, Level: { Length: > 0 } l } => (Known.LevelLabelPtBr(l), null, l is "LOW" or "EMPTY"),
         _ => (null, null, false),
     };
@@ -716,7 +718,7 @@ public sealed class TrayController : IDisposable
         if (rows.Count == 0) rows = PanelView.MainRows(Demo.Examples().Devices, _settings.LowBatteryThreshold, DateTime.UtcNow);
         var r = rows.FirstOrDefault(x => x.ValueKind == ValueKind.Percent) ?? rows.FirstOrDefault();
         if (r is null) return;
-        string? value = r.ValueKind switch { ValueKind.Percent => $"{r.Percent}%", ValueKind.Band => r.BandLabel, _ => L.T("no cabo", "wired") };
+        string? value = r.ValueKind switch { ValueKind.Percent => L.Percent(r.Percent), ValueKind.Band => r.BandLabel, _ => L.T("no cabo", "wired") };
         var done = new Notice(r.Key, r.Name, r.Kind, NoticeKind.Connected, value, r.IsLow, r.ValueKind == ValueKind.Percent ? r.Percent : null);
 
         string place = EffectivePlace(NoticeKind.Connected);

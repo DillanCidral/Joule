@@ -41,7 +41,7 @@
                     <Button x:Name="LaterButton" Style="{StaticResource FlatButton}" Content="{ui:Tr 'Agora não', 'Not now'}" Margin="0,0,8,0" />
                     <Button x:Name="SupportButton" Style="{StaticResource AccentButton}" Content="{ui:Tr 'Apoiar o Joule', 'Support Joule'}" />
                     <Button x:Name="NextButton" Style="{StaticResource AccentButton}" Content="{ui:Tr 'Próximo', 'Next'}" IsDefault="True" />
-                    <Button x:Name="OkButton" Style="{StaticResource AccentButton}" Content="OK" />
+                    <Button x:Name="OkButton" Style="{StaticResource AccentButton}" Content="{ui:Tr 'OK', 'OK'}" />
                 </StackPanel>
                 <Grid VerticalAlignment="Center">
                     <TextBlock x:Name="PrivacyText" Style="{StaticResource Caption}" Text="{ui:Tr 'Contado só neste PC. Nada é enviado.', 'Counted only on this PC. Nothing is sent.'}" />

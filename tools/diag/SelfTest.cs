@@ -1,3 +1,4 @@
+using System.Globalization;
 using BatteryTray.Core;
 using BatteryTray.Interop;
 using BatteryTray.Providers;
@@ -679,6 +680,28 @@ internal static partial class SelfTest
         Check("idioma: russo traduz textos e intervalos", L.T("Configurações", "Settings") == "Настройки" && PanelView.Age(TimeSpan.FromMinutes(5)) == "5 мин назад");
         var russianNoData = new DeviceEntry { Key = "ru", DisplayName = "AJAZZ", Reading = BatteryReading.NoData(L.T("o receptor não respondeu", "the receiver didn’t answer")), IsConnected = true };
         Check("idioma: motivo sem dado inteiramente по-русски", PanelView.Reason(russianNoData) == "Сейчас нет данных: ресивер не ответил.");
+        var originalUiCulture = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("tr-TR");
+            L.Set("auto");
+            Check("idioma: modo automatico usa turco no Windows em turco",
+                L.Code == "tr" && L.T("Configurações", "Settings") == "Ayarlar");
+            L.Set("en");
+            Check("idioma: escolha explicita sobrepoe o idioma do Windows",
+                L.Code == "en" && L.Percent(42) == "42%");
+            L.Set("tr");
+            Check("idioma: turco preserva os valores nas frases e mostra a porcentagem antes do numero",
+                PanelView.Age(TimeSpan.FromMinutes(5)) == "5 dk. önce" && L.Percent(42) == "%42"
+                && L.T("versão", "Restart and update to 0.2.3") == "Yeniden başlat ve 0.2.3 sürümüne güncelle");
+            Check("idioma: turco capitaliza o i com ponto e mantem o fallback em ingles",
+                PanelView.Sentence("izin verilmedi") == "İzin verilmedi."
+                && L.T("texto novo", "New untranslated text") == "New untranslated text");
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = originalUiCulture;
+        }
         L.Set("pt");
 
         // --- tela depois de atualizar (2026-11-12) ---

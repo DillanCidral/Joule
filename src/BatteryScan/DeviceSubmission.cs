@@ -74,7 +74,7 @@ public static class DeviceSubmission
     public static (List<Found> Read, List<Found> Unknown) Summarize(ScanReport r)
     {
         var read = r.Providers.Where(p => p.Value != "--")
-            .Select(p => new Found(p.DisplayName, p.Value, true, p.HardwareId)).ToList();
+            .Select(p => new Found(p.DisplayName, DisplayValue(p.Value), true, p.HardwareId)).ToList();
         var readIds = r.Providers.Where(p => p.Value != "--").Select(p => p.HardwareId).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var talked = (r.Capture?.Groups ?? new()).Where(g => g.Count > 0).Select(g => g.HardwareId).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
@@ -90,6 +90,14 @@ public static class DeviceSubmission
             .ToList();
         return (read, unknown);
     }
+
+    private static string DisplayValue(string value) => value switch
+    {
+        "carregando" => L.T("carregando", "charging"),
+        "EMPTY" or "LOW" or "MEDIUM" or "FULL" => Known.LevelLabelPtBr(value),
+        _ when value.EndsWith('%') && int.TryParse(value.AsSpan(0, value.Length - 1), out int percent) => L.Percent(percent),
+        _ => value,
+    };
 
     /// <summary>Linha que separa o texto do JSON; o `--verificar` do JouleScan procura por ela.</summary>
     public const string JsonMark = " dados para o programa (JSON)";

@@ -154,7 +154,7 @@ public partial class SupportWindow : WizardWindow
         ChangesScroller.Visibility = first ? Visibility.Collapsed : Visibility.Visible;
         LaterButton.Visibility = SupportButton.Visibility = first && _hasLink ? Visibility.Visible : Visibility.Collapsed;
         NextButton.Visibility = first && !_hasLink ? Visibility.Visible : Visibility.Collapsed;
-        NextButton.Content = _hasChanges ? L.T("Próximo", "Next") : "OK";
+        NextButton.Content = _hasChanges ? L.T("Próximo", "Next") : L.T("OK", "OK");
         OkButton.Visibility = first ? Visibility.Collapsed : Visibility.Visible;
         PrivacyText.Opacity = first ? 1 : 0;
         Dots.Visibility = first ? Visibility.Hidden : Visibility.Visible;
