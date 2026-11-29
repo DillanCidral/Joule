@@ -13,10 +13,10 @@
 
 > [!WARNING]
 > **Windows Defender ve 0.2.3 sürümü.** Defender, 20 Kasım 2026’dan beri
-> kurucuyu `Trojan:Win32/Yomal!rfn` olarak işaretleyip karantinaya alıyor.
+> kurulum dosyasını `Trojan:Win32/Yomal!rfn` olarak işaretleyip karantinaya alıyor.
 > Sürüm dosyaları 19 Kasım’da yayımlanan dosyalarla aynı. Kaynak koddan
 > yeniden derlenen uygulama da yayımlanan uygulamayla eşleşiyor. Geliştirici,
-> bunun hatalı bir tespit olabileceğini belirtiyor ve kurucuyu inceleme
+> bunun hatalı bir tespit olabileceğini belirtiyor ve kurulum dosyasını inceleme
 > için Microsoft’a gönderdi. Ayrıntılar [0.2.3 sürüm sayfasında](https://github.com/DillanCidral/Joule/releases/tag/v0.2.3).
 
 <p align="center">
@@ -36,8 +36,8 @@ ve beta aşamasındadır.
 - **Simgenin üzerine gelin.** Düşük pil durumunu simgeden anlayabilir, her cihazın pil seviyesini araç ipucunda görebilirsiniz.
 - **Bağlantı bildirimleri alın.** Cihaz açıldığında pil seviyesi widget’ta veya Windows bildiriminde gösterilir. İsterseniz ses de çalar.
 - **Düşük pil eşiğini seçin.** Bir cihaz seçtiğiniz eşiğin altına düştüğünde uyarı alın.
-- **Dili seçin.** Joule varsayılan olarak Windows’un dilini izler. Ayarlar’dan Türkçe, İngilizce, Portekizce, Fransızca, Rusça veya Geleneksel Çince seçebilirsiniz.
-- **Tam dolumu görün.** Şarj durumunu bildiren cihazlar %100’e ulaştığında widget ve sistem tepsisindeki göstergeler yeşile döner.
+- **Dili seçin.** Joule varsayılan olarak Windows’un dilini kullanır. Ayarlar’dan Türkçe, İngilizce, Portekizce, Fransızca, Rusça veya Geleneksel Çince seçebilirsiniz.
+- **Tam şarjı görün.** Şarj durumunu bildiren cihazlar %100’e ulaştığında widget ve sistem tepsisindeki göstergeler yeşile döner.
 - **Güncelleme özetini okuyun.** Yeniliklere, izlenen cihaz sayısına ve düşük pil uyarısı sayısına bakın. Bu sayaçlar bilgisayarınızda tutulur.
 
 ## İndirme ve kurulum
@@ -46,7 +46,7 @@ ve beta aşamasındadır.
 [sürümler sayfasından](https://github.com/DillanCidral/Joule/releases) indirin.
 
 - Kurulum yönetici izni gerektirmez ve yalnızca hesabınız için yapılır. Joule’u Windows’un **Yüklü uygulamalar** sayfasından kaldırabilirsiniz.
-- Kurucu dijital imzalı olmadığı için Windows SmartScreen uyarı gösterebilir.
+- Kurulum dosyası dijital imzalı olmadığı için Windows SmartScreen uyarı gösterebilir.
 - Joule, GitHub Releases üzerinden güncellenir ve yeni bir sürüm hazır olduğunda sistem tepsisinde haber verir.
 
 ## Desteklenen cihazlar
@@ -62,7 +62,7 @@ ve beta aşamasındadır.
 | AJAZZ 2.4G 8K alıcısı | USB alıcısı | ✅ Test edildi |
 | AULA F75 | Kablo | ✅ Test edildi |
 | DualSense | Kablo | ✅ Test edildi |
-| Bluetooth üzerinden DualSense, DualShock 4 | Kablo veya Bluetooth (Steam ya da benzer bir uygulama açıkken) | 🧪 Henüz test edilmedi |
+| DualSense (Bluetooth), DualShock 4 | Kablo veya Bluetooth (Steam ya da benzer bir uygulama açıkken) | 🧪 Henüz test edilmedi |
 | Xbox oyun kumandaları | Adaptör ve kablo | ✅ Test edildi |
 | 8BitDo Ultimate 2C | Kablo | ✅ Test edildi |
 | Windows’un **Ayarlar > Bluetooth** bölümünde pil seviyesini gösterdiği cihazlar | Bluetooth | ✅ Test edildi |
@@ -86,18 +86,19 @@ kullanırken Joule 30 saniye boyunca gelen veriyi dinler ve bulduğu cihazları
 gösterir. Seri numarası, Bluetooth adresi, bilgisayar adı ve kullanıcı adı
 çıkarılır. Sonuç bir `.txt` dosyası olarak kaydedilir. Dosyayı inceledikten
 sonra [GitHub bildirimi](https://github.com/DillanCidral/Joule/issues/new/choose)
-veya [e-posta](#iletişim) yoluyla gönderebilirsiniz.
+veya [e-posta](#iletişim) yoluyla gönderebilirsiniz. Dosya ancak siz
+gönderdiğinizde bilgisayarınızdan çıkar.
 
 Cihaz desteği eklemek için [geliştirici kılavuzuna](docs/adding-a-device.md) bakın.
 
 <details>
 <summary><strong>Joule pil seviyesini nasıl okur?</strong></summary>
 
-- Uygulama açıldığında, Windows’ta oturum açıldığında, **Yenile** düğmesine tıklandığında ve bir cihaz takıldığında veya açıldığında okuma yapar. Bağlantı olayında yalnızca ilgili cihazı, en sık 10 saniyede bir okur. Panel açıldığında son okuma bir saatten eskiyse yeniden okur.
+- Uygulama açıldığında, Windows’ta oturum açıldığında, **Yenile** düğmesine tıklandığında ve bir cihaz takıldığında veya açıldığında okuma yapar. Bağlantı olayında yalnızca ilgili cihazı, en sık 10 saniyede bir okur. Panel açıldığında son okuma bir saatten eskiyse yeniden okur. Sürekli sorgulama yapmaz.
 - Çoğu cihaz için alıcıdan veya kablodan gelen veriyi dinler. Bluetooth cihazlarında Windows’un kaydettiği değeri okur.
-- Logitech, Razer, SteelSeries, HyperX, Corsair ve bazı diğer markalarda pil bilgisini alıcıya sorar. Bunun için önce markaya izin vermeniz gerekir. Her okumada aynı sorgu bir kez gönderilir. Joule cihazın ayarlarını değiştiren komutlar göndermez. **Yalnızca dinle** ayarı tüm sorguları kapatır.
-- Cihaz pil bilgisi vermezse **veri yok** gösterilir.
-- Joule’un ağ bağlantısı, GitHub üzerindeki sürüm güncellemelerini kontrol etmek için kullanılır.
+- Logitech, Razer, SteelSeries, HyperX, Corsair ve bazı diğer markalarda pil bilgisini alıcıya sorar. Bunun için önce markaya izin vermeniz gerekir. Her okumada Solaar, OpenRazer ve HeadsetControl gibi açık kaynaklı projelerin kullandığı pil sorgusunu bir kez gönderir. Joule cihazın ayarlarını değiştiren komutlar göndermez. **Yalnızca dinle** seçeneği tüm sorguları kapatır.
+- Pil bilgisi alınamadığında **veri yok** gösterilir. %0 boş pili belirtir.
+- Joule ağ bağlantısını yalnızca GitHub üzerindeki sürüm güncellemelerini denetlemek için kullanır.
 
 [Ayrıntılı güvenlik ve gizlilik bilgileri](SECURITY.md)
 

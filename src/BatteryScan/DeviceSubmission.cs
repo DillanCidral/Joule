@@ -91,7 +91,7 @@ public static class DeviceSubmission
         return (read, unknown);
     }
 
-    private static string DisplayValue(string value) => value switch
+    private static string DisplayValue(string value) => L.Code != "tr" ? value : value switch
     {
         "carregando" => L.T("carregando", "charging"),
         "EMPTY" or "LOW" or "MEDIUM" or "FULL" => Known.LevelLabelPtBr(value),
