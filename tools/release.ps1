@@ -37,10 +37,12 @@ if ($Canal -eq 'publicar') {
     Write-Host "== Publicar Joule $Versao em $repo ==" -ForegroundColor Cyan
     Push-Location $root   # o vpk e' ferramenta local (.config\dotnet-tools.json)
     try {
+        # O token vai pela variavel VPK_TOKEN, nao pela linha de comando, que outro programa da conta le (auditoria, achado 12).
+        $env:VPK_TOKEN = $token
         & (Join-Path $env:USERPROFILE '.dotnet\dotnet.exe') tool run vpk -- upload github --outputDir $out --repoUrl $repo `
-            --token $token --publish --releaseName "Joule $Versao" --tag "v$Versao"
+            --publish --releaseName "Joule $Versao" --tag "v$Versao"
         if ($LASTEXITCODE) { throw "vpk upload falhou ($LASTEXITCODE)" }
-    } finally { Pop-Location }
+    } finally { Remove-Item Env:VPK_TOKEN -ErrorAction SilentlyContinue; Pop-Location }
     & gh release upload "v$Versao" $sums --repo DillanCidral/Joule
     if ($LASTEXITCODE) { throw "gh release upload falhou ($LASTEXITCODE)" }
     Write-Host "Publicado: $repo/releases/tag/v$Versao" -ForegroundColor Green
@@ -66,6 +68,12 @@ if (-not $Versao) {
     $Versao = if ($last) { "$($last.Major).$($last.Minor).$($last.Build + 1)" } else { '0.1.0' }
 }
 Write-Host "== $title $Versao ==" -ForegroundColor Cyan
+
+# O main compila a pasta como esta: sem mudanca fora do git no codigo, a versao e' o commit que o .NET grava nela (auditoria, achado 13).
+if (-not $teste) {
+    $sujo = & git -C $root status --porcelain -- src
+    if ($sujo) { throw "Ha mudanca fora do git em src/ (commite antes de gerar o main):`n$($sujo -join "`n")" }
+}
 
 if (Test-Path $pub) { Remove-Item $pub -Recurse -Force }
 & $dotnet publish (Join-Path $root 'src\BatteryTray') -c Release -nologo -v q `

@@ -410,7 +410,6 @@ public static class TraditionalChinese
         ["no device answered; turn the device on and refresh"] = "沒有裝置回應；請開啟裝置電源後再重新整理",
         ["no provider for this VID:PID"] = "尚未支援此 VID:PID 裝置識別碼",
         ["no valid report in 2 s"] = "2 秒內未收到有效的電量回報",
-        ["not connected right now"] = "目前未連線",
         ["now"] = "剛剛",
         ["off or far from the base; turn it on and refresh"] = "已關機或遠離底座；請開啟電源後再重新整理",
         ["older Logitech device (HID++ 1.0), not supported yet"] = "較舊款的 Logitech 裝置（HID++ 1.0），目前尚未支援",

@@ -234,7 +234,6 @@ internal static partial class RussianTranslations
         ["just disconnected"] = "только что отключено",
         ["low battery"] = "низкий заряд",
         ["no provider for this VID:PID"] = "нет провайдера для этого VID:PID",
-        ["not connected right now"] = "сейчас не подключено",
         ["now"] = "сейчас",
         ["previous reading still running"] = "предыдущее чтение ещё выполняется",
         ["range"] = "диапазон",

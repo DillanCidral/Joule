@@ -60,6 +60,10 @@ public sealed class Settings
     [JsonPropertyName("widgetHandleColor")]
     public string WidgetHandleColor { get; set; } = "joule";
 
+    /// <summary>Procurar atualizacao sozinho ao iniciar o app (no Teste, tambem a cada 5 min). Desligado, so pelo botao (2026-12-01, exigencia do SignPath).</summary>
+    [JsonPropertyName("autoUpdateCheck")]
+    public bool AutoUpdateCheck { get; set; } = true;
+
     /// <summary>Aviso de conectar/desconectar (e de bateria baixa): "widget", "windows" ou "off".</summary>
     [JsonPropertyName("notifyPlace")]
     public string NotifyPlace { get; set; } = "widget";
@@ -72,7 +76,7 @@ public sealed class Settings
     [JsonPropertyName("glassBlur")]
     public bool GlassBlur { get; set; } = true;
 
-    /// <summary>Idioma da interface: "auto" (o do Windows), "pt", "en", "fr" ou "ru". Vale ao abrir o app.</summary>
+    /// <summary>Idioma da interface: "auto" (o do Windows), "pt", "en", "es", "fr", "ru", "zh-TW" ou "tr". Vale ao abrir o app.</summary>
     [JsonPropertyName("language")]
     public string Language { get; set; } = "auto";
 

@@ -1,0 +1,76 @@
+# Monta a versao do main numa maquina do GitHub, SEM assinar e SEM publicar.
+# Roda o mesmo tools/release.ps1 do PC do Dillan; o resultado fica como artefato
+# do workflow, para conferir com tools/auditoria/ que bate com o build do PC.
+# E' o passo antes da assinatura pelo SignPath (docs/pesquisas/assinatura-signpath.md):
+# o SignPath so assina o que sai do GitHub Actions.
+name: Montar o main (sem assinar)
+
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versao a montar, ex.: 0.2.4"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  montar:
+    runs-on: windows-2022
+    steps:
+      - name: Conferir a versao
+        shell: pwsh
+        env:
+          VERSAO: ${{ inputs.versao }}
+        run: |
+          if ($env:VERSAO -notmatch '^\d+\.\d+\.\d+$') { throw "Versao invalida: $env:VERSAO" }
+
+      # O fim de linha como esta no repositorio (o Windows do GitHub trocaria por CRLF), igual ao PC.
+      - name: Fim de linha do repositorio
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # O release.ps1 chama o SDK em %USERPROFILE%\.dotnet, como no PC.
+      - name: SDK no mesmo lugar do PC
+        shell: pwsh
+        run: |
+          "DOTNET_INSTALL_DIR=$env:USERPROFILE\.dotnet" >> $env:GITHUB_ENV
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 8.0.428
+
+      - name: Ferramenta vpk (versao travada em .config/dotnet-tools.json)
+        shell: pwsh
+        run: '& "$env:USERPROFILE\.dotnet\dotnet.exe" tool restore'
+
+      - name: Montar com o release.ps1
+        shell: pwsh
+        env:
+          VERSAO: ${{ inputs.versao }}
+        run: powershell -ExecutionPolicy Bypass -File tools/release.ps1 main -Versao $env:VERSAO
+
+      # Para comparar com o build do PC do mesmo commit: o Joule.dll e o Joule.exe saem iguais byte a byte (PathMap no csproj).
+      - name: Impressoes digitais
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $dll = 'src/BatteryTray/obj/Release/net8.0-windows10.0.19041.0/win-x64/Joule.dll'
+          "commit   $(git rev-parse HEAD)"
+          "Joule.dll        $((Get-FileHash $dll -Algorithm SHA256).Hash.ToLower())"
+          $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path 'releases/main/JouleApp-win-Portable.zip'))
+          try {
+            $entry = $zip.GetEntry('current/Joule.exe')
+            $s = $entry.Open(); try { "current/Joule.exe $((Get-FileHash -InputStream $s -Algorithm SHA256).Hash.ToLower())" } finally { $s.Dispose() }
+          } finally { $zip.Dispose() }
+          Get-Content releases/main/SHA256SUMS-*.txt
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: joule-main-${{ inputs.versao }}
+          path: releases/main/
+          if-no-files-found: error

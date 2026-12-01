@@ -358,7 +358,6 @@ public static class French
         ["no device answered; turn the device on and refresh"] = "aucun appareil n’a répondu ; allumez l’appareil et actualisez",
         ["no provider for this VID:PID"] = "modèle pas encore pris en charge",
         ["no valid report in 2 s"] = "aucun rapport valide en 2 s",
-        ["not connected right now"] = "non connecté pour l’instant",
         ["now"] = "à l’instant",
         ["off or far from the base; turn it on and refresh"] = "éteint ou loin de la base ; allumez-le et actualisez",
         ["older Logitech device (HID++ 1.0), not supported yet"] = "ancien appareil Logitech (HID++ 1.0), pas encore pris en charge",
