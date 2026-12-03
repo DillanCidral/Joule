@@ -16,7 +16,10 @@
 # releases\<canal>\<id>-win-Setup.exe.
 param(
     [Parameter(Position = 0)][ValidateSet('main', 'teste', 'publicar')][string]$Canal = 'teste',
-    [string]$Versao
+    [string]$Versao,
+    # Assinatura no GitHub (SignPath): -SoCompilar para depois do dotnet publish; -PastaPronta empacota uma pasta ja assinada.
+    [switch]$SoCompilar,
+    [string]$PastaPronta
 )
 $ErrorActionPreference = 'Stop'
 
@@ -75,10 +78,15 @@ if (-not $teste) {
     if ($sujo) { throw "Ha mudanca fora do git em src/ (commite antes de gerar o main):`n$($sujo -join "`n")" }
 }
 
-if (Test-Path $pub) { Remove-Item $pub -Recurse -Force }
-& $dotnet publish (Join-Path $root 'src\BatteryTray') -c Release -nologo -v q `
-    "-p:JouleChannel=$Canal" "-p:Version=$Versao" "-p:JouleTestFeed=$(Join-Path $root 'releases\teste')" -o $pub
-if ($LASTEXITCODE) { throw "dotnet publish falhou ($LASTEXITCODE)" }
+if ($PastaPronta) {
+    $pub = (Resolve-Path $PastaPronta).Path
+} else {
+    if (Test-Path $pub) { Remove-Item $pub -Recurse -Force }
+    & $dotnet publish (Join-Path $root 'src\BatteryTray') -c Release -nologo -v q `
+        "-p:JouleChannel=$Canal" "-p:Version=$Versao" "-p:JouleTestFeed=$(Join-Path $root 'releases\teste')" -o $pub
+    if ($LASTEXITCODE) { throw "dotnet publish falhou ($LASTEXITCODE)" }
+    if ($SoCompilar) { Write-Host "Compilado em $pub" -ForegroundColor Green; return }
+}
 
 Push-Location $root   # o vpk e' ferramenta local (.config\dotnet-tools.json)
 try {
@@ -87,7 +95,7 @@ try {
         --icon (Join-Path $root 'src\BatteryTray\joule.ico') --shortcuts StartMenuRoot --outputDir $out `
         --splashImage $splash --splashProgressColor $barra
     if ($LASTEXITCODE) { throw "vpk pack falhou ($LASTEXITCODE)" }
-} finally { Pop-Location; Remove-Item $pub -Recurse -Force -ErrorAction SilentlyContinue }
+} finally { Pop-Location; if (-not $PastaPronta) { Remove-Item $pub -Recurse -Force -ErrorAction SilentlyContinue } }
 
 # Impressao digital (camada de seguranca, 2026-11-12): vai na pagina da versao, para quem baixa conferir que o arquivo nao foi trocado.
 $sums = Get-ChildItem $out -File | Where-Object { $_.Name -eq "$packId-win-Setup.exe" -or $_.Name -eq "$packId-$Versao-full.nupkg" } |

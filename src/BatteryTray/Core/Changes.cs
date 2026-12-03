@@ -29,7 +29,7 @@ public static class Changes
 
     public static readonly Change[] All =
     {
-        // 0.2.4 (2026-11-24, texto aprovado pelo Dillan): auditoria de 21/11, ROG Pelta, espanhol, M900, DualShock 4; 01/12: Switch Pro e turco (falta o ok do Dillan no texto).
+        // 0.2.4 (2026-11-24, texto aprovado pelo Dillan): auditoria de 21/11, ROG Pelta, espanhol, M900, DualShock 4; 01/12: Switch Pro e turco (testados e aprovados pelo Dillan no Teste 0.1.52).
         new("0.2.4", ChangeGroup.Devices, "M4 12v-2a6 6 0 0 1 12 0v2M4 12h2.5v4H4zM13.5 12H16v4h-2.5z",
             "ASUS ROG Pelta", "ASUS ROG Pelta",
             "Fone", "Headset", "Obrigado, @Mex676767", "Thanks, @Mex676767"),
