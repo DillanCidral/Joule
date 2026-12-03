@@ -96,7 +96,7 @@ En Joule, abre **Configuración > Avanzado > Enviar un dispositivo**. La aplicac
 - Nunca muestra un nivel que no haya leído. “Sin datos” significa que no hay datos, nunca “0 %”.
 - No envía nada a ningún sitio. Su único acceso a la red es para buscar actualizaciones en GitHub Releases.
 
-Detalles: [SECURITY.md](SECURITY.md).
+Detalles: [SECURITY.md](SECURITY.md). Firma de código: [CODE-SIGNING.md](CODE-SIGNING.md).
 
 </details>
 
