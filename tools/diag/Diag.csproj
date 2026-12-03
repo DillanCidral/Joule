@@ -24,6 +24,7 @@
     <Compile Include="SelfTest.cs" />
     <Compile Include="AtkSelfTest.cs" />
     <Compile Include="FeatureProbe.cs" />
+    <Compile Include="Traducoes.cs" />
     <Compile Include="..\..\src\BatteryTray\Core\**\*.cs" />
     <Compile Include="..\..\src\BatteryTray\Interop\**\*.cs" />
     <Compile Include="..\..\src\BatteryTray\Providers\**\*.cs" />

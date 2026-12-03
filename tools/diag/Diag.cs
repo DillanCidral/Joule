@@ -17,6 +17,7 @@ internal static class Diag
 
         if (args.Contains("--selftest")) return SelfTest.Run();
         if (args.Contains("--autostart-test")) return SelfTest.RunAutostartRoundTrip();
+        if (args.Contains("--traducoes")) return Traducoes.Marcar();
 
         int feature = Array.FindIndex(args, a => a == "--feature");
         if (feature >= 0)

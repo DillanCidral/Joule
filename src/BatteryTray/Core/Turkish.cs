@@ -535,5 +535,23 @@ internal static class Turkish
         ["“Transparency effects” are off in Windows, and System depends on them: using Solid."] = "Windows’ta “Saydamlık efektleri” kapalı. Sistem görünümü bu ayara bağlı olduğu için düz görünüm kullanılıyor.",
         ["✓ Copied"] = "✓ Kopyalandı",
         ["繁體中文, new"] = "Yeni dil: Geleneksel Çince",
+
+        // New texts, still in English. Translate the right-hand side and delete "// TODO".
+        ["A note about Windows Defender"] = "A note about Windows Defender", // TODO
+        ["Anyone can check it on GitHub. The published version was rebuilt from it and matches the code."] = "Anyone can check it on GitHub. The published version was rebuilt from it and matches the code.", // TODO
+        ["Check for updates automatically"] = "Check for updates automatically", // TODO
+        ["Checks only Joule’s GitHub, when the app starts. When off, only when you ask in About."] = "Checks only Joule’s GitHub, when the app starts. When off, only when you ask in About.", // TODO
+        ["Learn more"] = "Learn more", // TODO
+        ["ROG Pelta receiver not present"] = "ROG Pelta receiver not present", // TODO
+        ["Some antivirus programs, including Windows Defender, are flagging Joule as a threat. It’s a false alarm, and we’ve found the cause."] = "Some antivirus programs, including Windows Defender, are flagging Joule as a threat. It’s a false alarm, and we’ve found the cause.", // TODO
+        ["The alert hits the launcher that the installer tool (Velopack, open source) creates to open Joule, not the app’s code."] = "The alert hits the launcher that the installer tool (Velopack, open source) creates to open Joule, not the app’s code.", // TODO
+        ["The cause"] = "The cause", // TODO
+        ["The code is open"] = "The code is open", // TODO
+        ["We sent the false alarm to Microsoft and the main antivirus vendors. We’re also working on a digital signature, which usually cuts down these alerts."] = "We sent the false alarm to Microsoft and the main antivirus vendors. We’re also working on a digital signature, which usually cuts down these alerts.", // TODO
+        ["We’ve reported it"] = "We’ve reported it", // TODO
+        ["couldn’t find the receiver’s 0xFF00 channel"] = "couldn’t find the receiver’s 0xFF00 channel", // TODO
+        ["critical"] = "critical", // TODO
+        ["the controller only reports battery while another app (like Steam) is open"] = "the controller only reports battery while another app (like Steam) is open", // TODO
+        ["the receiver didn’t answer; the request may not be permitted, the headset may be off, or Armoury Crate may be holding the channel"] = "the receiver didn’t answer; the request may not be permitted, the headset may be off, or Armoury Crate may be holding the channel", // TODO
     };
 }

@@ -905,6 +905,14 @@ internal static partial class SelfTest
         Check("aparelho que saiu nao recebe pergunta", HidRequest.Sent == sentBefore);
         Check("o outro aparelho segue conectado", after?.Devices.First(d => d.Key == "hid:rapoo").IsConnected == true);
 
+        // Todo texto do app esta em cada tabela, traduzido ou marcado TODO (o tradutor procura TODO).
+        foreach (var lingua in Traducoes.Nomes)
+        {
+            var falta = Traducoes.Faltando(lingua);
+            Report($"traducao {lingua}: nenhum texto do app fora da tabela", falta is { Count: 0 },
+                falta is null ? "codigo nao achado" : $"{falta.Count} faltam (rode tools/diag --traducoes): {string.Join(" | ", falta.Take(3))}");
+        }
+
         Console.WriteLine();
         Console.WriteLine($"  {_passed} passou, {_failed} falhou");
         return _failed == 0 ? 0 : 1;
