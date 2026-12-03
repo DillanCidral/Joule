@@ -12,18 +12,18 @@
 <p align="center"><img src="docs/images/bandeira-mx.png" alt="" height="14"> <strong>Español</strong> · <a href="README.md"><img src="docs/images/bandeira-us.png" alt="" height="14"> English</a> · <a href="README.pt-BR.md"><img src="docs/images/bandeira-br.png" alt="" height="14"> Português</a> · <a href="README.fr.md"><img src="docs/images/bandeira-fr.png" alt="" height="14"> Français</a> · <a href="README.ru.md"><img src="docs/images/bandeira-ru.png" alt="" height="14"> Русский</a> · <a href="README.zh-TW.md"><img src="docs/images/bandeira-tw.png" alt="" height="14"> 繁體中文</a> · <a href="README.tr.md">Türkçe</a></p>
 
 > [!WARNING]
-> **Antivirus warnings.** Since November 20, 2026, Windows Defender
-> (`Trojan:Win32/Yomal!rfn`) and other antivirus programs flag Joule's
-> installer and quarantine it. What they flag is the small launcher that the
-> installer tool, [Velopack](https://github.com/velopack/velopack), places next
-> to the app; Defender does not flag the Joule app itself. The app rebuilt from
-> this code matches the released binary, and Joule is not digitally signed yet,
-> which makes alarms like this more likely. Everything points to a false alarm,
-> and it has been reported to Microsoft for review. If your antivirus caught
-> Joule, you can leave it in quarantine and wait: this notice will change when
-> Microsoft replies.
+> **Avisos del antivirus.** Desde el 20 de noviembre de 2026, Windows Defender
+> (`Trojan:Win32/Yomal!rfn`) y otros antivirus detectan el instalador de Joule
+> y lo ponen en cuarentena. Lo que detectan es el pequeño lanzador que la
+> herramienta de instalación [Velopack](https://github.com/velopack/velopack)
+> coloca junto a la aplicación; Defender no detecta la aplicación Joule. La
+> aplicación compilada desde este código coincide con el binario publicado, y
+> Joule aún no tiene firma digital, lo que puede hacer más probables este tipo
+> de alertas. Todo apunta a una falsa alarma y el caso ya se reportó a Microsoft
+> para su revisión. Si tu antivirus detectó Joule, puedes dejarlo en cuarentena
+> y esperar: actualizaremos este aviso cuando Microsoft responda.
 >
-> Code signing policy: [CODE-SIGNING.md](CODE-SIGNING.md).
+> Política de firma de código: [CODE-SIGNING.md](CODE-SIGNING.md).
 
 <p align="center">
   <a href="https://github.com/DillanCidral/Joule/releases/latest/download/JouleApp-win-Setup.exe"><img src="https://img.shields.io/badge/Descargar_para_Windows-FFC21F?style=for-the-badge" alt="Descargar para Windows" height="40"></a>
@@ -96,7 +96,7 @@ En Joule, abre **Configuración > Avanzado > Enviar un dispositivo**. La aplicac
 - Nunca muestra un nivel que no haya leído. “Sin datos” significa que no hay datos, nunca “0 %”.
 - No envía nada a ningún sitio. Su único acceso a la red es para buscar actualizaciones en GitHub Releases.
 
-Detalles: [SECURITY.md](SECURITY.md).
+Detalles: [SECURITY.md](SECURITY.md). Firma de código: [CODE-SIGNING.md](CODE-SIGNING.md).
 
 </details>
 
