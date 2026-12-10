@@ -72,6 +72,7 @@ code is Joule's own.
 | [Solaar](https://github.com/pwr-Solaar/Solaar) | Logitech HID++ and the receiver list | GPL-2.0-or-later |
 | [OpenRazer](https://github.com/openrazer/openrazer) | Razer feature report | GPL-2.0-or-later |
 | [HeadsetControl](https://github.com/Sapd/HeadsetControl) | Logitech, SteelSeries, HyperX and Corsair headsets | GPL-3.0 |
+| [Linux hid-hyperx patch](https://lkml.rescloud.iu.edu/2611.3/03064.html) | HyperX Cloud Alpha Wireless reply format | GPL-2.0-or-later |
 | [OpenLinkHub](https://github.com/jurkovic-nikola/OpenLinkHub) | Corsair Slipstream | GPL-3.0 |
 | [rivalcfg](https://github.com/flozz/rivalcfg) | SteelSeries mice | WTFPL |
 | [hyperx_pulsefire_dart_reverse_engineering](https://github.com/santeri3700/hyperx_pulsefire_dart_reverse_engineering) | HyperX Pulsefire Dart | CC0-1.0 |

@@ -62,8 +62,7 @@ USB do receptor. A leitura de um receptor já conectado depende de **Atualizar**
 
 ## Confirmados por usuários
 
-Escritos a partir de documentação aberta e confirmados por alguém que mandou
-uma captura mostrando o Joule lendo no próprio PC (novembro de 2026).
+Escritos a partir de documentação aberta, com leituras de bateria confirmadas nos PCs dos usuários.
 
 | Aparelho | Conexão |
 |---|---|
@@ -78,6 +77,7 @@ uma captura mostrando o Joule lendo no próprio PC (novembro de 2026).
 | Lamzu Maya X | dongle 8K `373E:001E` |
 | Dark Project Novus | receptor VGN/VXE `3554:FB0A` |
 | HyperX Cloud Alpha 2 Wireless | dongle |
+| HyperX Cloud Alpha Wireless | dongle `03F0:098D` |
 | AULA F75 | receptor `3554:FA09` |
 | Pulsar TenZ Signature Edition | receptor Pulsar 8K |
 | SteelSeries Arctis Nova 3P / 3X | dongle |
@@ -90,7 +90,7 @@ uma captura mostrando o Joule lendo no próprio PC (novembro de 2026).
 | Logitech | Aparelhos nos receptores Unifying, Bolt, Lightspeed e Nano; fones G533, G535, G633, G635, G733, G933, G935, G PRO, PRO X | pergunta (HID++ 2.0) |
 | Razer | 71 mouses pelo dongle e no cabo, 13 teclados sem fio, fone Nari | pergunta (relatório de feature) |
 | SteelSeries | Arctis 1, 7, 7+, Nova 3P / 5 / 7 / Pro, GameBuds; Aerox 3 / 5 / 9, Prime, Rival 3, Rival 650 | pergunta |
-| HyperX | Cloud II Wireless, Cloud Alpha Wireless, Cloud Alpha 2 Wireless, Cloud Flight; Pulsefire Dart | pergunta |
+| HyperX | Cloud II Wireless, Cloud Alpha 2 Wireless, Cloud Flight; Pulsefire Dart | pergunta |
 | Corsair | 22 mouses e teclados pelo dongle Slipstream; Void, Void Wireless V2, HS80 Max, Virtuoso Max, Virtuoso XT / SE | pergunta (só leitura) |
 | Attack Shark | X6, X11, X11 SE, Delux M600 Pro no mesmo receptor do R1 | escuta |
 | M900 Pro 8K | receptor 8K `1D57:FA65`, as mesmas mensagens do receptor da Attack Shark | escuta |

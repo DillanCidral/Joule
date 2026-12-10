@@ -628,6 +628,23 @@ internal static partial class SelfTest
         Eq("hx cloud II nivel em [7]", 66, HyperXProvider.ParseCloudII(B(0x06, 0xFF, 0xBB, 0x02, 0, 0, 0, 66), B(0x06, 0xFF, 0xBB, 0x03, 0x00)).Percent);
         Check("hx cloud II carregando em [4]", HyperXProvider.ParseCloudII(B(0x06, 0xFF, 0xBB, 0x02, 0, 0, 0, 66), B(0x06, 0xFF, 0xBB, 0x03, 0x01)).ChargeText == "carregando");
         Check("hx kingston pede com BB e o comando", HyperXProvider.KingstonRequest(0x02)[14] == 0xBB && HyperXProvider.KingstonRequest(0x02)[15] == 0x02);
+        BatteryReading? ReadAlpha(byte percent) => HyperXProvider.AlphaWireless((request, isReply) =>
+        {
+            byte command = request[2];
+            byte value = command switch { 0x03 => 0x02, 0x0C => 0x01, _ => percent };
+            var reports = new[]
+            {
+                B(0x21, 0xBB, command),       // resposta curta
+                B(0x21, 0x00, command, 0x01), // assinatura errada
+                B(0x21, 0xBB, 0x24, 0x01),    // evento espontaneo
+                B(0x21, 0xBB, command, value),
+            };
+            return reports.FirstOrDefault(isReply);
+        });
+        var alpha = ReadAlpha(73);
+        Eq("hx alpha percentual", 73, alpha?.Percent);
+        Check("hx alpha carregando", alpha?.ChargeText == "carregando");
+        Check("hx alpha fora da faixa", ReadAlpha(150)?.Status == ReadingStatus.NoData);
         Eq("hx alpha 2 percentual", 73, HyperXProvider.ParseAlpha2(B(0x51, 0x02, 73, 0x00)).Percent);
         Check("hx alpha 2 fora da faixa", HyperXProvider.ParseAlpha2(B(0x51, 0x02, 150, 0x00)).Status == ReadingStatus.NoData);
         Eq("hx flight 3800 mV = 55%", 55, HyperXProvider.ParseFlight(B(0x21, 0xFF, 0x05, 0x0E, 0xD8)).Percent);
