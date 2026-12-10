@@ -62,8 +62,7 @@ that is already connected requires **Refresh**.
 
 ## Confirmed by users
 
-Written from open documentation, then confirmed by someone who sent a capture
-showing Joule reading it on their own PC (November 2026).
+Implemented from open documentation, with battery readings confirmed on users' PCs.
 
 | Device | Connection |
 |---|---|
@@ -78,6 +77,7 @@ showing Joule reading it on their own PC (November 2026).
 | Lamzu Maya X | `373E:001E` 8K dongle |
 | Dark Project Novus | `3554:FB0A` VGN/VXE receiver |
 | HyperX Cloud Alpha 2 Wireless | dongle |
+| HyperX Cloud Alpha Wireless | dongle `03F0:098D` |
 | AULA F75 | `3554:FA09` receiver |
 | Pulsar TenZ Signature Edition | Pulsar 8K receiver |
 | SteelSeries Arctis Nova 3P / 3X | dongle |
@@ -90,7 +90,7 @@ showing Joule reading it on their own PC (November 2026).
 | Logitech | Devices on Unifying, Bolt, Lightspeed and Nano receivers; headsets G533, G535, G633, G635, G733, G933, G935, G PRO, PRO X | asks (HID++ 2.0) |
 | Razer | 71 mice on dongle and cable, 13 wireless keyboards, Nari headset | asks (feature report) |
 | SteelSeries | Arctis 1, 7, 7+, Nova 3P / 5 / 7 / Pro, GameBuds; Aerox 3 / 5 / 9, Prime, Rival 3, Rival 650 | asks |
-| HyperX | Cloud II Wireless, Cloud Alpha Wireless, Cloud Alpha 2 Wireless, Cloud Flight; Pulsefire Dart | asks |
+| HyperX | Cloud II Wireless, Cloud Alpha 2 Wireless, Cloud Flight; Pulsefire Dart | asks |
 | Corsair | 22 mice and keyboards on the Slipstream dongle; Void, Void Wireless V2, HS80 Max, Virtuoso Max, Virtuoso XT / SE | asks (read only) |
 | Attack Shark | X6, X11, X11 SE, Delux M600 Pro on the same receiver as the R1 | listens |
 | M900 Pro 8K | 8K receiver `1D57:FA65`, same messages as the Attack Shark receiver | listens |

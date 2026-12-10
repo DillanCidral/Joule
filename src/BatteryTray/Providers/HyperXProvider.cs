@@ -32,7 +32,7 @@ public sealed class HyperXProvider : IStandaloneProvider
     {
         new("HyperX Cloud II Wireless", VidHp, new ushort[] { 0x0696, 0x018B }, 0, 0xFF90, 0x0303, DeviceKind.Headset, false, CloudII),
         new("HyperX Cloud II Wireless", VidKingston, new ushort[] { 0x1718 }, 0, 0, 0, DeviceKind.Headset, false, CloudIIKingston),
-        new("HyperX Cloud Alpha Wireless", VidHp, new ushort[] { 0x098D }, 0, 0, 0, DeviceKind.Headset, false, AlphaWireless),
+        new("HyperX Cloud Alpha Wireless", VidHp, new ushort[] { 0x098D }, 3, 0xFF43, 0x0202, DeviceKind.Headset, false, AlphaWireless),
         new("HyperX Cloud Alpha 2 Wireless", VidHp, new ushort[] { 0x08BE }, 2, 0xFF13, 0xFF00, DeviceKind.Headset, false, Alpha2Wireless),
         new("HyperX Cloud Flight Wireless", VidKingston, new ushort[] { 0x16C4, 0x1723 }, 0, 0, 0, DeviceKind.Headset, false, CloudFlight),
         new("HyperX Pulsefire Dart", VidKingston, new ushort[] { 0x16E1 }, 2, 0xFF00, 0, DeviceKind.Mouse, false, Dart),
@@ -135,15 +135,15 @@ public sealed class HyperXProvider : IStandaloneProvider
         return ParseCloudII(level, charge);
     }
 
-    // ponytail: o HeadsetControl aceita o primeiro relatorio 0x21 sem conferir o eco
-    // do comando; aqui tambem. Se o fone mandar outro 0x21 no meio, a leitura erra.
-    private static BatteryReading? AlphaWireless(Func<byte[], Func<byte[], bool>, byte[]?> ask)
+    // Formato confirmado em hid-hyperx: o dongle tambem envia eventos 0x21
+    // espontaneos, enquanto a resposta ecoa o comando.
+    internal static BatteryReading? AlphaWireless(Func<byte[], Func<byte[], bool>, byte[]?> ask)
     {
-        static bool Is(byte[] r) => r.Length > 3 && r[0] == 0x21;
-        var conn = ask(new byte[] { 0x21, 0xBB, 0x03 }, Is);
-        if (conn is null || conn[3] == 0x01) return null;
-        var charge = ask(new byte[] { 0x21, 0xBB, 0x0C }, Is);
-        var level = ask(new byte[] { 0x21, 0xBB, 0x0B }, Is);
+        static Func<byte[], bool> Is(byte cmd) => r => r.Length > 3 && r[0] == 0x21 && r[1] == 0xBB && r[2] == cmd;
+        var conn = ask(new byte[] { 0x21, 0xBB, 0x03 }, Is(0x03));
+        if (conn is null || conn[3] != 0x02) return null;
+        var charge = ask(new byte[] { 0x21, 0xBB, 0x0C }, Is(0x0C));
+        var level = ask(new byte[] { 0x21, 0xBB, 0x0B }, Is(0x0B));
         return level is null ? null : Pct(level[3], charge is { Length: > 3 } c && c[3] == 0x01);
     }
 
