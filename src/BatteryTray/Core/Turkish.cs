@@ -553,5 +553,45 @@ internal static class Turkish
         ["critical"] = "critical", // TODO
         ["the controller only reports battery while another app (like Steam) is open"] = "the controller only reports battery while another app (like Steam) is open", // TODO
         ["the receiver didn’t answer; the request may not be permitted, the headset may be off, or Armoury Crate may be holding the channel"] = "the receiver didn’t answer; the request may not be permitted, the headset may be off, or Armoury Crate may be holding the channel", // TODO
+
+        // New texts, still in English. Translate the right-hand side and delete "// TODO".
+        ["the mouse did not report its level"] = "the mouse did not report its level", // TODO
+
+        // New texts, still in English. Translate the right-hand side and delete "// TODO".
+        ["Accent color"] = "Accent color", // TODO
+        ["Automatic"] = "Automatic", // TODO
+        ["Dark"] = "Dark", // TODO
+        ["Light"] = "Light", // TODO
+        ["Theme"] = "Theme", // TODO
+
+        // New texts, still in English. Translate the right-hand side and delete "// TODO".
+        ["saved value"] = "saved value", // TODO
+
+        // New texts, still in English. Translate the right-hand side and delete "// TODO".
+        ["Christmas Night"] = "Christmas Night", // TODO
+        ["Christmas theme"] = "Christmas theme", // TODO
+        ["Default look kept"] = "Default look kept", // TODO
+        ["Keep the default look"] = "Keep the default look", // TODO
+        ["Lights that turn on at the top and candy-striped bars."] = "Lights that turn on at the top and candy-striped bars.", // TODO
+        ["Snow falling behind the cards and a gold star on the name."] = "Snow falling behind the cards and a gold star on the name.", // TODO
+        ["Theme animations"] = "Theme animations", // TODO
+        ["Theme animations can be turned off in Settings › Appearance."] = "Theme animations can be turned off in Settings › Appearance.", // TODO
+        ["Twinkle lights"] = "Twinkle lights", // TODO
+        ["Until December 31, the panel and the widget use a Christmas theme. Pick one: it changes right away, and you can switch later in Settings › Appearance."] = "Until December 31, the panel and the widget use a Christmas theme. Pick one: it changes right away, and you can switch later in Settings › Appearance.", // TODO
+        ["Until December 31."] = "Until December 31.", // TODO
+        ["When off, the snow and lights stay still."] = "When off, the snow and lights stay still.", // TODO
+        ["With the Christmas theme on, its own color applies."] = "With the Christmas theme on, its own color applies.", // TODO
+
+        // New texts, still in English. Translate the right-hand side and delete "// TODO".
+        ["couldn’t find the controller’s GameSir channel"] = "couldn’t find the controller’s GameSir channel", // TODO
+        ["the controller didn’t answer; the request may not be permitted, or GameSir Connect may be holding the channel"] = "the controller didn’t answer; the request may not be permitted, or GameSir Connect may be holding the channel", // TODO
+
+        // New texts, still in English. Translate the right-hand side and delete "// TODO".
+        ["Keyboard on 8K Wireless Receiver"] = "Keyboard on 8K Wireless Receiver", // TODO
+        ["couldn’t find the receiver’s FF60 channel"] = "couldn’t find the receiver’s FF60 channel", // TODO
+        ["the keyboard answered without a battery level"] = "the keyboard answered without a battery level", // TODO
+
+        // New texts, still in English. Translate the right-hand side and delete "// TODO".
+        ["Keyboards on the 8K receiver (GravaStar)"] = "Keyboards on the 8K receiver (GravaStar)", // TODO
     };
 }

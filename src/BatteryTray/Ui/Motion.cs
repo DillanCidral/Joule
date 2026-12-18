@@ -142,6 +142,28 @@ public static class Motion
     // ---------------- ajudantes ----------------
 
     /// <summary>Anima <paramref name="p"/> de <paramref name="from"/> (null = de onde esta) ate <paramref name="to"/>.</summary>
+    // ---------------- barra ----------------
+
+    /// <summary>
+    /// Barra que anda do valor de antes ate o novo, em vez de pular (mostra de 2026-12-08): escala X de
+    /// antes/agora ate 1, em 500 ms. 1 = parada. So a barra anda; o numero troca de uma vez (contar
+    /// de um ate o outro mostraria porcentagens que o aparelho nao mandou).
+    /// </summary>
+    public static readonly DependencyProperty GrowFromProperty = DependencyProperty.RegisterAttached("GrowFrom", typeof(double), typeof(Motion),
+        new PropertyMetadata(1.0, (d, e) => { if (d is FrameworkElement el && (double)e.NewValue is > 0 and not 1 && Enabled) el.Loaded += Grow; }));
+    public static double GetGrowFrom(DependencyObject d) => (double)d.GetValue(GrowFromProperty);
+    public static void SetGrowFrom(DependencyObject d, double v) => d.SetValue(GrowFromProperty, v);
+
+    private static void Grow(object sender, RoutedEventArgs _)
+    {
+        var el = (FrameworkElement)sender;
+        el.Loaded -= Grow;
+        var scale = new ScaleTransform(GetGrowFrom(el), 1);
+        el.RenderTransformOrigin = new Point(0, 0.5);
+        el.RenderTransform = scale;
+        Run(scale, ScaleTransform.ScaleXProperty, GetGrowFrom(el), 1, 500, Out);
+    }
+
     public static void Run(Animatable target, DependencyProperty p, double? from, double to, double ms, IEasingFunction ease, Action? done = null, double delayMs = 0)
     {
         var a = new DoubleAnimation(to, Ms(ms)) { EasingFunction = ease, BeginTime = TimeSpan.FromMilliseconds(Enabled ? delayMs : 0) };

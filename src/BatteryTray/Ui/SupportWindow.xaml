@@ -128,6 +128,36 @@
                         <StackPanel x:Name="ChangesList" />
                     </ScrollViewer>
                 </StackPanel>
+
+                <!-- Tema de Natal (mostra aprovada em 2026-12-08: https://claude.ai/artifact/5bQGxhVL3a8ZoY1N1eUzYf): escolher muda na hora. Por ultimo (pedido do Dillan no teste). -->
+                <StackPanel x:Name="SeasonPage" Visibility="Hidden">
+                    <TextBlock Style="{StaticResource Title}" Text="{ui:Tr 'Tema de Natal', 'Christmas theme'}" />
+                    <TextBlock Style="{StaticResource Lead}" Margin="0,0,0,20" Text="{ui:Tr 'Até 31 de dezembro, o painel e o widget usam um tema de Natal. Escolha um: ele muda na hora, e dá para trocar depois em Configurações › Aparência.', 'Until December 31, the panel and the widget use a Christmas theme. Pick one: it changes right away, and you can switch later in Settings › Appearance.'}" />
+                    <UniformGrid Columns="2">
+                        <RadioButton x:Name="SeasonNoiteCard" Style="{StaticResource ChoiceCard}" GroupName="Season" Margin="0,0,6,0">
+                            <StackPanel>
+                                <Border x:Name="NoiteMiniBox" Height="84" CornerRadius="4" Margin="0,0,0,8">
+                                    <Canvas x:Name="NoiteMini" ClipToBounds="True" />
+                                </Border>
+                                <TextBlock Style="{StaticResource PointTitle}" Text="{ui:Tr 'Noite de Natal', 'Christmas Night'}" />
+                                <TextBlock Style="{StaticResource Caption}" Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap" Text="{ui:Tr 'Neve caindo atrás dos cartões e estrela dourada no nome.', 'Snow falling behind the cards and a gold star on the name.'}" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="SeasonPiscaCard" Style="{StaticResource ChoiceCard}" GroupName="Season" Margin="6,0,0,0">
+                            <StackPanel>
+                                <Border x:Name="PiscaMiniBox" Height="84" CornerRadius="4" Margin="0,0,0,8">
+                                    <Canvas x:Name="PiscaMini" ClipToBounds="True" />
+                                </Border>
+                                <TextBlock Style="{StaticResource PointTitle}" Text="{ui:Tr 'Pisca-pisca', 'Twinkle lights'}" />
+                                <TextBlock Style="{StaticResource Caption}" Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap" Text="{ui:Tr 'Luzes que acendem no topo e barras listradas de bengala.', 'Lights that turn on at the top and candy-striped bars.'}" />
+                            </StackPanel>
+                        </RadioButton>
+                    </UniformGrid>
+                    <TextBlock Style="{StaticResource Caption}" Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap" Margin="0,14,0,0" Text="{ui:Tr 'As animações do tema podem ser desligadas em Configurações › Aparência.', 'Theme animations can be turned off in Settings › Appearance.'}" />
+                    <Button x:Name="SeasonKeep" Style="{StaticResource LinkButton}" HorizontalAlignment="Center" Margin="0,10,0,0">
+                        <TextBlock x:Name="SeasonKeepText" FontSize="12" Foreground="{DynamicResource Text.Tertiary}" />
+                    </Button>
+                </StackPanel>
             </Grid>
         </DockPanel>
     </Border>

@@ -34,6 +34,18 @@ internal static partial class SelfTest
         // --- Cor da alca do widget: valor editado a mao no settings.json ---
         Check("alca: opcoes conhecidas e #RRGGBB passam", Settings.HandleColor("neutral") == "neutral" && Settings.HandleColor("#2dd4bf") == "#2dd4bf");
         Check("alca: lixo volta para a cor do app", Settings.HandleColor("#12345G") == "joule" && Settings.HandleColor("vidro") == "joule" && Settings.HandleColor(null) == "joule");
+        Check("cor de destaque: joule e #RRGGBB passam, lixo volta para joule",
+            Settings.Accent("#4cc2ff") == "#4cc2ff" && Settings.Accent("joule") == "joule" && Settings.Accent("windows") == "joule" && Settings.Accent(null) == "joule");
+        Check("cor de destaque: como texto no claro, 4,5:1 sobre o fundo em toda a paleta",
+            Look.Palette.All(c => Look.Contrast(Look.Rgb(Look.Readable(c)), (0xF3, 0xF3, 0xF3)) >= 4.5));
+        Check("cor de destaque: a cor que ja passa fica como esta", Look.Readable("#000000") == "#000000" && Look.Readable("#826313") == "#826313");
+        Check("cor de destaque: botao da paleta leva texto escuro", Look.Palette.All(Look.DarkText));
+        var dec = new DateTime(2026, 12, 8);
+        Check("natal: o tema escolhido vale em dezembro", Look.Season("noite", dec) == "noite" && Look.Season("pisca", new DateTime(2026, 12, 31)) == "pisca");
+        Check("natal: em 1/1 volta sozinho ao visual de antes", Look.Season("noite", new DateTime(2027, 1, 1)) == "" && Look.Season("pisca", new DateTime(2026, 11, 30)) == "");
+        Check("natal: desligado ou valor estranho fica sem tema", Look.Season("off", dec) == "" && Look.Season("", dec) == "" && Look.Season("tricot", dec) == "");
+        Check("natal: a tela de escolha aparece uma vez, para quem vem de antes da 0.2.5, so em dezembro",
+            Changes.ShowsSeasonChoice("0.2.4", dec) && Changes.ShowsSeasonChoice("", dec) && !Changes.ShowsSeasonChoice("0.2.5", dec) && !Changes.ShowsSeasonChoice("0.2.4", new DateTime(2027, 1, 2)));
 
         // --- Attack Shark: 03 10 40 <flag> <n>, bateria = n * 10 ---
         Eq("shark 70%", 70, AttackSharkProvider.ParsePercent(B(0x03, 0x10, 0x40, 0x00, 0x07)));
@@ -161,6 +173,18 @@ internal static partial class SelfTest
         var peltaCharge = new byte[64]; peltaCharge[0] = 0xCC; peltaCharge[1] = 0x12; peltaCharge[2] = 0x08; peltaCharge[5] = 1;
         Check("pelta charging flag", RogPeltaProvider.ParseCharging(peltaCharge));
         Check("pelta owns only its receiver", new RogPeltaProvider().SupportedIds is [(0x0B05, 0x1B84)]);
+
+        // --- GameSir Cyclone 2 (C2, issue #175): 0F F2 once, level in byte 36 of report 0x12 (58 and 48 in the captures). ---
+        Check("gamesir request 0F F2 (with and without report id)", GameSirProvider.BuildRequest(0) is [0x0F, 0xF2] && GameSirProvider.BuildRequest(1) is [0x00, 0x0F, 0xF2]);
+        var gs = new byte[64]; gs[0] = 0x12; gs[1] = 0x80; gs[2] = 0x80; gs[3] = 0x7F; gs[4] = 0x80; gs[5] = 0x0F; gs[36] = 58; gs[37] = 0x02; gs[38] = 0xFF; gs[39] = 0x44;
+        Eq("gamesir 58% (capture 1)", 58, GameSirProvider.ParseLevel(gs, 0));
+        var gs65 = new byte[65]; Array.Copy(gs, 0, gs65, 1, 64); gs65[37] = 48;
+        Eq("gamesir 48% with the 0 Windows puts in front", 48, GameSirProvider.ParseLevel(gs65, 1));
+        var gsZero = (byte[])gs.Clone(); gsZero[36] = 0;
+        Check("gamesir lone 0 in the stream is not a level", GameSirProvider.ParseLevel(gsZero, 0) is null);
+        var gsOther = (byte[])gs.Clone(); gsOther[0] = 0x10;
+        Check("gamesir memory-read reply 0x10 is not the battery", GameSirProvider.ParseLevel(gsOther, 0) is null);
+        Check("gamesir owns only the Cyclone 2 in XInput mode", new GameSirProvider().SupportedIds is [(0x3537, 0x100B)]);
         // Report the headset sends on its own when the level changes (captured: CC 12 09 00 00 4A = 74%).
         Eq("pelta pushed level 74%", 74, RogPeltaProvider.ParsePush(B(0xCC, 0x12, 0x09, 0x00, 0x00, 0x4A, 0x00)));
         Check("pelta push above 100 rejected", RogPeltaProvider.ParsePush(B(0xCC, 0x12, 0x09, 0x00, 0x00, 0x65, 0x00)) is null);
@@ -246,6 +270,8 @@ internal static partial class SelfTest
         Check("switch pro curto demais", SwitchProProvider.ParseStatus(B(0x30, 0x00, 0x80)) is null);
         var proReply = new byte[49]; proReply[0] = 0x21; proReply[2] = 0x8E;
         Check("switch pro resposta 0x21 tambem serve", SwitchProProvider.ParseStatus(proReply) is { Level: "FULL", Charging: false });
+
+        RunBeiyingTests();
 
         // --- DualSense: relatorio 0x01 de 64 bytes (so o cabo), byte 53 = nivel + estado ---
         // O caso do controle real medido aqui: 0x29 = estado 2 (cheio), nivel 9.
@@ -600,6 +626,7 @@ internal static partial class SelfTest
         Check("ss normaliza report id 0", SteelSeriesProvider.Normalize(B(0x00, 0xB0), B(0x00, 0xB0, 0x01, 0x40)).SequenceEqual(B(0xB0, 0x01, 0x40)));
         Check("ss mantem report id 06", SteelSeriesProvider.Normalize(B(0x06, 0x18), B(0x06, 0x18, 0x50)).Length == 3);
         Eq("ss arctis 7 percentual", 80, SteelSeriesProvider.Arctis7(B(0x06, 0x18, 80), 0x1260)?.Percent);
+        Check("ss arctis 7 desligado (0) = sem dado", SteelSeriesProvider.Arctis7(B(0x06, 0x18, 0), 0x12AD) is null);
         Check("ss arctis 1 desligado", SteelSeriesProvider.Arctis1(B(0x06, 0x12, 0x01, 50), 0x12B3) is null);
         Eq("ss arctis 1 percentual", 50, SteelSeriesProvider.Arctis1(B(0x06, 0x12, 0x03, 50), 0x12B3)?.Percent);
         Eq("ss 7+ niveis 0..4", 75, SteelSeriesProvider.Arctis7Plus(B(0xB0, 0x03, 0x03, 0x00), 0x220E)?.Percent);
@@ -618,6 +645,7 @@ internal static partial class SelfTest
         Check("ss aerox carregando", SteelSeriesProvider.Aerox(B(0xD2, 0x80 | 15), 0x1838)?.ChargeText == "carregando");
         // Item 46 (#106): o Math.Clamp mostrava 0% no Aerox 3 com nivel 0; fora da faixa e' "sem dado" (regra 6).
         Check("ss aerox nivel 0 e' sem dado, nao 0%", SteelSeriesProvider.Aerox(B(0xD2, 0), 0x1838) is { Status: ReadingStatus.NoData, Percent: null });
+        Check("ss aerox nivel 0 nao fala em fora da faixa (-5)", SteelSeriesProvider.Aerox(B(0xD2, 0), 0x1838)?.Detail is { } det && !det.Contains("-5"));
         Check("ss aerox acima de 100 e' sem dado", SteelSeriesProvider.Aerox(B(0xD2, 22), 0x1838) is { Status: ReadingStatus.NoData, Percent: null });
         Check("ss rival 255 e' sem dado, nao 100%", SteelSeriesProvider.Rival(B(255, 0, 0), 0x1830) is { Status: ReadingStatus.NoData, Percent: null });
         Check("percentual fora de 0..100 e' sem dado em todo provider", BatteryReading.Percentage(-5).Status == ReadingStatus.NoData && BatteryReading.Percentage(101).Percent is null && BatteryReading.Percentage(0).Percent == 0 && BatteryReading.Percentage(100).Percent == 100);
@@ -628,6 +656,23 @@ internal static partial class SelfTest
         Eq("hx cloud II nivel em [7]", 66, HyperXProvider.ParseCloudII(B(0x06, 0xFF, 0xBB, 0x02, 0, 0, 0, 66), B(0x06, 0xFF, 0xBB, 0x03, 0x00)).Percent);
         Check("hx cloud II carregando em [4]", HyperXProvider.ParseCloudII(B(0x06, 0xFF, 0xBB, 0x02, 0, 0, 0, 66), B(0x06, 0xFF, 0xBB, 0x03, 0x01)).ChargeText == "carregando");
         Check("hx kingston pede com BB e o comando", HyperXProvider.KingstonRequest(0x02)[14] == 0xBB && HyperXProvider.KingstonRequest(0x02)[15] == 0x02);
+        BatteryReading? ReadAlpha(byte percent) => HyperXProvider.AlphaWireless((request, isReply) =>
+        {
+            byte command = request[2];
+            byte value = command switch { 0x03 => 0x02, 0x0C => 0x01, _ => percent };
+            var reports = new[]
+            {
+                B(0x21, 0xBB, command),       // resposta curta
+                B(0x21, 0x00, command, 0x01), // assinatura errada
+                B(0x21, 0xBB, 0x24, 0x01),    // evento espontaneo
+                B(0x21, 0xBB, command, value),
+            };
+            return reports.FirstOrDefault(isReply);
+        });
+        var alpha = ReadAlpha(73);
+        Eq("hx alpha percentual", 73, alpha?.Percent);
+        Check("hx alpha carregando", alpha?.ChargeText == "carregando");
+        Check("hx alpha fora da faixa", ReadAlpha(150)?.Status == ReadingStatus.NoData);
         Eq("hx alpha 2 percentual", 73, HyperXProvider.ParseAlpha2(B(0x51, 0x02, 73, 0x00)).Percent);
         Check("hx alpha 2 fora da faixa", HyperXProvider.ParseAlpha2(B(0x51, 0x02, 150, 0x00)).Status == ReadingStatus.NoData);
         Eq("hx flight 3800 mV = 55%", 55, HyperXProvider.ParseFlight(B(0x21, 0xFF, 0x05, 0x0E, 0xD8)).Percent);
@@ -829,7 +874,8 @@ internal static partial class SelfTest
         Check("novidades: nada novo, nada na lista", Changes.Since("99.0.0").Count == 0);
         Check("configuracao: procurar atualizacao sozinho vem ligada e vai para o JSON",
             new Settings().AutoUpdateCheck && System.Text.Json.JsonSerializer.Serialize(new Settings()).Contains("\"autoUpdateCheck\":true"));
-        Check("primeira tela: aviso do Defender para quem chega na 0.2.4", Changes.Since("0.2.3").Any(c => c.Version == Changes.DefenderNoticeVersion));
+        Check("primeira tela: aviso do Defender para quem vem de antes da 0.2.4, em qualquer versao nova", Changes.ShowsDefenderNotice("0.2.3") && Changes.ShowsDefenderNotice(""));
+        Check("primeira tela: quem ja viu o aviso na 0.2.4 nao ve de novo", !Changes.ShowsDefenderNotice("0.2.4") && !Changes.ShowsDefenderNotice("0.2.5"));
         Check("novidades: toda novidade tem versao valida e as duas linguas",
             Changes.All.All(c => Version.TryParse(c.Version, out _) && c.TitleEn.Length > 0 && c.TextEn.Length > 0));
         Check("novidades: importante aparece por mais uma atualizacao, e so uma",

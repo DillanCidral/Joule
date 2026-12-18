@@ -38,11 +38,15 @@ public partial class SupportWindow : WizardWindow
     private readonly bool _hasLink = AppInfo.SupportUrl.Length > 0;
     private readonly bool _hasChanges;
 
-    public SupportWindow(int devices, int lowAlerts, IReadOnlyList<Change> changes)
+    /// <param name="season">Tema de Natal salvo, quando a tela de escolha aparece (Changes.ShowsSeasonChoice); null tira a tela.</param>
+    /// <param name="onSeason">Escolha feita ("noite", "pisca" ou "off"): aplicada na hora por quem abriu.</param>
+    public SupportWindow(int devices, int lowAlerts, IReadOnlyList<Change> changes, bool defenderNotice, string? season = null, Action<string>? onSeason = null)
     {
         InitializeComponent();
         _hasChanges = changes.Count > 0;
-        if (!changes.Any(c => c.Version == Changes.DefenderNoticeVersion)) Pages.Children.Remove(DefenderPage);
+        if (!defenderNotice) Pages.Children.Remove(DefenderPage);
+        if (season is null) Pages.Children.Remove(SeasonPage);
+        else WireSeason(season, onSeason);
         if (!_hasChanges) Pages.Children.Remove(ChangesPage);
         Pages.Children[0].Visibility = Visibility.Visible; // a primeira tela da lista e' a que abre
         InitWizard(Root, Lift, Pages, Dots, Pages.Children.Count > 1 ? Pages.Children.Count : 0);
@@ -101,6 +105,27 @@ public partial class SupportWindow : WizardWindow
 
     private void Next() { if (Page < PageList.Length - 1) Go(Page + 1); else Leave(); }
 
+    /// <summary>Dois cartoes com a neve e as luzes de verdade em miniatura; "Manter o visual padrao" desliga o tema.</summary>
+    private void WireSeason(string season, Action<string>? onSeason)
+    {
+        SeasonNoiteCard.IsChecked = season == "noite";
+        SeasonPiscaCard.IsChecked = season == "pisca";
+        void Label(string s) => SeasonKeepText.Text = s == "off" ? L.T("Visual padrão mantido", "Default look kept") : L.T("Manter o visual padrão", "Keep the default look");
+        void Pick(string s) { onSeason?.Invoke(s); Label(s); }
+        Label(season);
+        SeasonNoiteCard.Checked += (_, _) => Pick("noite");
+        SeasonPiscaCard.Checked += (_, _) => Pick("pisca");
+        SeasonKeep.Click += (_, _) => { SeasonNoiteCard.IsChecked = SeasonPiscaCard.IsChecked = false; Pick("off"); };
+        Loaded += (_, _) =>
+        {
+            NoiteMiniBox.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(Theme.IsDark ? "#0E1A2B" : "#E3ECF4"));
+            PiscaMiniBox.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(Theme.IsDark ? "#191314" : "#FBF5F1"));
+            SeasonFx.Fill(NoiteMini, "noite", Motion.Enabled);
+            SeasonFx.Fill(PiscaMini, "pisca", Motion.Enabled);
+        };
+        Closed += (_, _) => { SeasonFx.Clear(NoiteMini); SeasonFx.Clear(PiscaMini); };
+    }
+
     /// <summary>
     /// Novidades por grupo (2026-11-17, opcao A escolhida pelo Dillan): icone no quadradinho, nome em destaque,
     /// tipo embaixo e agradecimento na cor de destaque; os confirmados viram um item so, com os nomes.
@@ -114,6 +139,7 @@ public partial class SupportWindow : WizardWindow
             var items = group.Key == ChangeGroup.Languages ? group.DistinctBy(c => c.Credit).ToList() : group.ToList();
             string label = group.Key switch
             {
+                ChangeGroup.Features => L.T("Novidades", "What’s new"),
                 ChangeGroup.Devices => L.T($"Aparelhos novos · {items.Count}", $"New devices · {items.Count}"),
                 ChangeGroup.Confirmed => L.T($"Confirmados por vocês · {items.Count}", $"Confirmed by you · {items.Count}"),
                 ChangeGroup.Languages => L.T("Idiomas", "Languages"),
@@ -155,13 +181,13 @@ public partial class SupportWindow : WizardWindow
     protected override void UpdateChrome()
     {
         var page = PageList[Page];
-        bool notice = page == DefenderPage, summary = page == SummaryPage, last = Page == PageList.Length - 1;
-        ChangesScroller.Visibility = page == ChangesPage ? Visibility.Visible : Visibility.Collapsed;
+        bool notice = page == DefenderPage, summary = page == SummaryPage, last = Page == PageList.Length - 1, season = page == SeasonPage, changes = page == ChangesPage;
+        ChangesScroller.Visibility = changes ? Visibility.Visible : Visibility.Collapsed;
         MoreButton.Visibility = notice ? Visibility.Visible : Visibility.Collapsed;
         LaterButton.Visibility = SupportButton.Visibility = summary && _hasLink ? Visibility.Visible : Visibility.Collapsed;
-        NextButton.Visibility = notice || (summary && !_hasLink) ? Visibility.Visible : Visibility.Collapsed;
+        NextButton.Visibility = notice || season || (summary && !_hasLink) || (changes && !last) ? Visibility.Visible : Visibility.Collapsed;
         NextButton.Content = notice ? L.T("Continuar", "Continue") : last ? L.T("OK", "OK") : L.T("Próximo", "Next");
-        OkButton.Visibility = page == ChangesPage ? Visibility.Visible : Visibility.Collapsed;
+        OkButton.Visibility = changes && last ? Visibility.Visible : Visibility.Collapsed;
         base.UpdateChrome();
     }
 }

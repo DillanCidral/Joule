@@ -52,7 +52,7 @@ public sealed class RingArc : FrameworkElement
             return;
         }
         _sparking = to > from; // a faisca so acompanha quando enche
-        var anim = new DoubleAnimation(Math.Clamp(from, 0, 1), to, TimeSpan.FromMilliseconds(760)) { EasingFunction = Motion.Out };
+        var anim = new DoubleAnimation(Math.Clamp(from, 0, 1), to, TimeSpan.FromMilliseconds(500)) { EasingFunction = Motion.Out };
         anim.Completed += (_, _) => { _sparking = false; InvalidateVisual(); };
         BeginAnimation(ShownProperty, anim);
     }

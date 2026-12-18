@@ -1,7 +1,7 @@
 namespace BatteryTray.Core;
 
-/// <summary>Grupos da tela "O que mudou" (2026-11-17, escolhidos pelo Dillan), nesta ordem.</summary>
-public enum ChangeGroup { Devices, Confirmed, Languages, Fixes }
+/// <summary>Grupos da tela "O que mudou" (2026-11-17, escolhidos pelo Dillan), nesta ordem. Novidades (Features) entrou na 0.2.5, pedida por ele para o Natal e a aparencia.</summary>
+public enum ChangeGroup { Features, Devices, Confirmed, Languages, Fixes }
 
 /// <summary>Uma novidade da tela "O que mudou" (2026-11-12). Glyph = traco 20x20, como os desenhos das telas.</summary>
 /// Credit = agradecimento a quem fez (2026-11-16): "@login" do PR; nas linguas, na lingua de quem traduziu, igual em qualquer idioma do app.
@@ -27,8 +27,55 @@ public static class Changes
     // 0.2.2 "Obrigado to everyone opening PRs to help. Your submissions already add up to over 100 captures...".
     public const string DefenderNoticeVersion = "0.2.4";
 
+    /// <summary>A tela do aviso aparece uma vez, para quem vem de antes dela (2026-12-08, decisao do Dillan: na 0.2.5 so quem ainda nao viu).</summary>
+    public static bool ShowsDefenderNotice(string last) =>
+        (Version.TryParse(last, out var v) ? v : new Version(0, 0)) < Version.Parse(DefenderNoticeVersion);
+
+    // Versao que traz o tema de Natal (2026-12-08): a tela de escolha aparece uma vez, para quem vem de antes dela, e so em dezembro.
+    public const string SeasonChoiceVersion = "0.2.5";
+
+    public static bool ShowsSeasonChoice(string last, DateTime today) =>
+        Look.SeasonOffered(today) && (Version.TryParse(last, out var v) ? v : new Version(0, 0)) < Version.Parse(SeasonChoiceVersion);
+
     public static readonly Change[] All =
     {
+        // 0.2.5 (2026-12-08, texto revisto pelo Dillan no chat): Natal, cor de destaque, tema claro/escuro e animacoes como Novidades; GravaStar (PR #312),
+        // Cyclone 2 (capturas da #175, @StateDusk), Keychron G5 confirmado, espanhol atualizado (PR #316), Aerox sem nivel (#106, @rickvdsommen).
+        new("0.2.5", ChangeGroup.Features, "M10 3l2 4.2 4.6.6-3.3 3.2.8 4.6L10 13.4l-4.1 2.2.8-4.6-3.3-3.2 4.6-.6z",
+            "Tema de Natal", "Christmas theme",
+            "Disponível até 31 de dezembro. Liga e desliga em Configurações.", "Available until December 31. Turn it on or off in Settings."),
+        new("0.2.5", ChangeGroup.Features, "M10 3c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z",
+            "Cor de destaque", "Accent color",
+            "O amarelo do Joule ou uma de 8 cores, em Configurações.", "Joule yellow or one of 8 colors, in Settings."),
+        new("0.2.5", ChangeGroup.Features, "M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M10 3v14",
+            "Tema claro e escuro", "Light and dark theme",
+            "Agora configurável, sem depender do Windows.", "Now a setting of its own, apart from Windows.",
+            "Obrigado, @kaan_afk_", "Thanks, @kaan_afk_"), // Instagram de quem pediu (Dillan, 2026-12-08)
+        new("0.2.5", ChangeGroup.Features, "M4 6h5M4 10h8M4 14h5M13 6l4 4-4 4",
+            "Animações atualizadas", "Updated animations",
+            "O painel abre mais rápido e a barra anda até o valor novo.", "The panel opens faster and the bar slides to the new value."),
+        new("0.2.5", ChangeGroup.Devices, "M3 6h14v8H3zM6 9h1M9.5 9h1M13 9h1M7 11.5h6",
+            "GravaStar Mercury K98 Pro", "GravaStar Mercury K98 Pro",
+            "Teclado, receptor 8K", "Keyboard, 8K receiver", "Obrigado, @givlsy-cleon", "Thanks, @givlsy-cleon"),
+        new("0.2.5", ChangeGroup.Devices, "M6.5 5h7a5 5 0 0 1 0 10h-7a5 5 0 0 1 0-10zM6.5 8.5v3M5 10h3",
+            "GameSir Cyclone 2", "GameSir Cyclone 2",
+            "Controle", "Controller", "Obrigado, @StateDusk", "Thanks, @StateDusk"),
+        new("0.2.5", ChangeGroup.Confirmed, "M4.5 10.5l3.5 3.5 7.5-8",
+            "Keychron G5", "Keychron G5",
+            "Mouse, receptor Ultra-Link 8K", "Mouse, Ultra-Link 8K receiver"),
+        new("0.2.5", ChangeGroup.Languages, "M10 3a7 7 0 1 0 7 7M10 3c2 2 3 4.5 3 7s-1 5-3 7c-2-2-3-4.5-3-7s1-5 3-7zM3 10h14",
+            "Español, actualizado", "Español, actualizado",
+            "Para trocar, vá em Configurações.", "To change it, go to Settings.", "¡Gracias, @max20211410!", "¡Gracias, @max20211410!"),
+        new("0.2.5", ChangeGroup.Fixes, "M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M6.5 10h7",
+            "Aerox sem nível", "Aerox without a level",
+            "O painel diz quando o mouse não informa o nível.", "The panel says when the mouse doesn’t report its level.", "Obrigado, @rickvdsommen", "Thanks, @rickvdsommen"),
+        // 2026-12-14: PR #329 (@mal0andre, autor da #12) e o relato da #326 (@Mahdi-Askari).
+        new("0.2.5", ChangeGroup.Fixes, "M4 12v-2a6 6 0 0 1 12 0v2M4 12h2.5v4H4zM13.5 12H16v4h-2.5z",
+            "HyperX Cloud Alpha Wireless", "HyperX Cloud Alpha Wireless",
+            "O fone agora mostra a bateria.", "The headset now shows its battery.", "Obrigado, @mal0andre", "Thanks, @mal0andre"),
+        new("0.2.5", ChangeGroup.Fixes, "M4 12v-2a6 6 0 0 1 12 0v2M4 12h2.5v4H4zM13.5 12H16v4h-2.5z",
+            "Arctis 7 desligado", "Arctis 7 turned off",
+            "Aparece como desligado, sem 0% e sem aviso de bateria fraca.", "Shows as off, with no 0% and no low-battery warning.", "Obrigado, @Mahdi-Askari", "Thanks, @Mahdi-Askari"),
         // 0.2.4 (2026-11-24, texto aprovado pelo Dillan): auditoria de 21/11, ROG Pelta, espanhol, M900, DualShock 4; 01/12: Switch Pro e turco (testados e aprovados pelo Dillan no Teste 0.1.52).
         new("0.2.4", ChangeGroup.Devices, "M4 12v-2a6 6 0 0 1 12 0v2M4 12h2.5v4H4zM13.5 12H16v4h-2.5z",
             "ASUS ROG Pelta", "ASUS ROG Pelta",

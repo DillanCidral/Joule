@@ -25,9 +25,11 @@ quer dizer que cada consulta do protocolo é enviada uma vez por leitura (veja o
 | DualShock 4 (PS4) | cabo e Bluetooth, ainda não testado | escuta | Igual ao DualSense no Bluetooth |
 | Controles Xbox | adaptador, cabo | XInput | Faixa (baixa / média / cheia) pelo adaptador; "no cabo" quando plugado |
 | Switch Pro Controller (`057E:2009`) | Bluetooth; cabo ainda não testado | escuta | Faixa (vazia / baixa / média / cheia) e carregando. Como o DualSense no Bluetooth, só informa a bateria depois que um programa como a Steam liga o relatório completo; o Joule só lê o que ele já manda |
+| GameSir Cyclone 2 (`3537:100B`, modo XInput) | USB, ainda não testado | pergunta | Uma pergunta de bateria por leitura no canal da GameSir (`0F F2`, a mesma que o GameSir Connect manda para mostrar a bateria), conferida contra os 58% e 48% dele em duas capturas. O lado XInput dos jogos fica intocado |
 | 8BitDo Ultimate 2C | cabo | XInput | Só "no cabo", sem percentual. Pelo dongle ele informa um valor falso, que o Joule descarta |
 | Qualquer aparelho Bluetooth | Bluetooth | lê o Windows | O mesmo número de *Configurações > Bluetooth*. Nada vai pelo rádio |
 | Zaopin ZPW MAX (8K) | receptor `3554:F527` | pergunta | Percentual confirmado no aparelho real |
+| GravaStar Mercury K98 Pro | receptor `372E:106C` 8K Wireless Receiver | pergunta | Percentual e carregando confirmados no aparelho (96%, igual ao GS HUB da GravaStar). Uma pergunta de bateria com confirmação por leitura em `FF60/61`: 5 quadros de ida, 5 ACKs de volta. Teclado dormindo não responde; aperte uma tecla e atualize. O AULA HERO 68 Air usa o mesmo receptor e deve funcionar (não testado) |
 | AULA F75 | cabo `258A:010C` | presença | Mostra "no cabo", sem inventar um percentual |
 | AJAZZ 2.4G 8K | receptor GearHub-V5 `3151:402D` | pergunta | Estado `F7` do receptor; percentual confirmado no aparelho real |
 | ATK A9 Ultra V2 | receptor 8K NANO `373B:11FE` | pergunta | Percentual confirmado no aparelho real. Mouse dormindo não responde; mexa nele e a próxima leitura pega |
@@ -78,10 +80,12 @@ uma captura mostrando o Joule lendo no próprio PC (novembro de 2026).
 | Lamzu Maya X | dongle 8K `373E:001E` |
 | Dark Project Novus | receptor VGN/VXE `3554:FB0A` |
 | HyperX Cloud Alpha 2 Wireless | dongle |
+| HyperX Cloud Alpha Wireless | dongle `03F0:098D` |
 | AULA F75 | receptor `3554:FA09` |
 | Pulsar TenZ Signature Edition | receptor Pulsar 8K |
 | SteelSeries Arctis Nova 3P / 3X | dongle |
 | Logitech G733 | dongle |
+| Keychron G5 | receptor Ultra-Link 8K (`3434:D028`) |
 
 ## Não testados
 
@@ -90,7 +94,7 @@ uma captura mostrando o Joule lendo no próprio PC (novembro de 2026).
 | Logitech | Aparelhos nos receptores Unifying, Bolt, Lightspeed e Nano; fones G533, G535, G633, G635, G733, G933, G935, G PRO, PRO X | pergunta (HID++ 2.0) |
 | Razer | 71 mouses pelo dongle e no cabo, 13 teclados sem fio, fone Nari | pergunta (relatório de feature) |
 | SteelSeries | Arctis 1, 7, 7+, Nova 3P / 5 / 7 / Pro, GameBuds; Aerox 3 / 5 / 9, Prime, Rival 3, Rival 650 | pergunta |
-| HyperX | Cloud II Wireless, Cloud Alpha Wireless, Cloud Alpha 2 Wireless, Cloud Flight; Pulsefire Dart | pergunta |
+| HyperX | Cloud II Wireless, Cloud Alpha 2 Wireless, Cloud Flight; Pulsefire Dart | pergunta |
 | Corsair | 22 mouses e teclados pelo dongle Slipstream; Void, Void Wireless V2, HS80 Max, Virtuoso Max, Virtuoso XT / SE | pergunta (só leitura) |
 | Attack Shark | X6, X11, X11 SE, Delux M600 Pro no mesmo receptor do R1 | escuta |
 | M900 Pro 8K | receptor 8K `1D57:FA65`, as mesmas mensagens do receptor da Attack Shark | escuta |

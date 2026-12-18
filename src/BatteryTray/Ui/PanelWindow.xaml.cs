@@ -134,7 +134,23 @@ public partial class PanelWindow : Window
         Closed += (_, _) => Theme.Changed -= OnThemeChanged;
     }
 
-    private void OnThemeChanged() => Dispatcher.BeginInvoke(() => { ApplyTheme(); Render(); });
+    private void OnThemeChanged() => Dispatcher.BeginInvoke(() => { ApplyTheme(); Render(); ShowSeason(); });
+
+    /// <summary>
+    /// Enfeites do Natal (Ui/SeasonFx.cs): montados quando a lista aparece, para a neve comecar do topo e as
+    /// luzes acenderem, e tirados fora dela (Configuracoes, painel fechado): nada roda escondido.
+    /// </summary>
+    private void ShowSeason()
+    {
+        bool shown = IsVisible && MainView.Visibility == Visibility.Visible;
+        HeaderGrid.Margin = new Thickness(16, Theme.Season == "pisca" ? 28 : 12, 12, 10); // espaco para o fio de luzes
+        BrandDot.Visibility = Theme.Season == "noite" ? Visibility.Collapsed : Visibility.Visible;
+        SeasonFx.Brand(BrandStar, Theme.Season, shown && Theme.SeasonMotion);
+        SeasonFx.Clear(SeasonLayer);
+        if (!shown || Theme.Season == "") return;
+        UpdateLayout(); // tamanho da camada na primeira abertura
+        SeasonFx.Fill(SeasonLayer, Theme.Season, Theme.SeasonMotion);
+    }
 
     /// <summary>
     /// O Deactivated so fecha o painel se ele chegou a ter o foco, e o Windows
@@ -219,22 +235,23 @@ public partial class PanelWindow : Window
         if (!IsVisible) Show();
         PlaceNearTray();
         Activate();
+        ShowSeason();
 
-        // Sobe 16 px com a curva das janelas de telas (antes: CubicEase de 250 ms, que parava seco).
-        Motion.Run(Slide, TranslateTransform.YProperty, 16, 0, 420, Motion.Out);
-        Motion.Run(Body, OpacityProperty, 0, 1, 260, Motion.Out);
+        // Sobe 8 px em 200 ms (mostra de 2026-12-08; era 16 px em 420 ms), com a curva das janelas de telas.
+        Motion.Run(Slide, TranslateTransform.YProperty, 8, 0, 200, Motion.Out);
+        Motion.Run(Body, OpacityProperty, 0, 1, 200, Motion.Out);
     }
 
     private bool _dismissing;
 
-    /// <summary>Fecha descendo e esmaecendo (150 ms, mais rapido do que abre) e so entao esconde.</summary>
+    /// <summary>Fecha descendo e esmaecendo (120 ms, mais rapido do que abre) e so entao esconde.</summary>
     public void Dismiss()
     {
         if (!IsVisible || _dismissing) return;
         if (!Motion.Enabled || _closing) { Hide(); return; }
         _dismissing = true;
-        Motion.Run(Slide, TranslateTransform.YProperty, null, 10, 150, Motion.In);
-        Motion.Run(Body, OpacityProperty, null, 0, 150, Motion.In, () =>
+        Motion.Run(Slide, TranslateTransform.YProperty, null, 6, 120, Motion.In);
+        Motion.Run(Body, OpacityProperty, null, 0, 120, Motion.In, () =>
         {
             if (!_dismissing) return; // reabriu no meio
             _dismissing = false;
@@ -286,6 +303,7 @@ public partial class PanelWindow : Window
         MainView.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
         SettingsView.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         AboutView.Visibility = Visibility.Collapsed;
+        ShowSeason();
         // A tela nova entra do lado da seta: para frente da direita, voltando da esquerda.
         if (changed && IsVisible) Motion.EnterView(on ? SettingsView : MainView, on ? 1 : -1);
     }
@@ -358,6 +376,23 @@ public partial class PanelWindow : Window
                         ? L.T("Com desfoque dá para baixar bem a película sem o texto de trás atrapalhar.", "With blur you can lower the tint a lot without the text behind getting in the way.")
                         : L.T("Sem desfoque o vidro só escurece o fundo. Se atrapalhar a leitura, suba a película.", "Without blur the glass only darkens the background. If it gets hard to read, raise the tint.");
 
+            ThemeAuto.IsChecked = _settings.ThemeMode == "auto";
+            ThemeLight.IsChecked = _settings.ThemeMode == "light";
+            ThemeDark.IsChecked = _settings.ThemeMode == "dark";
+            foreach (System.Windows.Controls.RadioButton b in AccentPalette.Children)
+                b.IsChecked = AccentValue(b).Equals(_settings.AccentColor, StringComparison.OrdinalIgnoreCase);
+            AccentName.Text = AccentPalette.Children.OfType<System.Windows.Controls.RadioButton>().FirstOrDefault(b => b.IsChecked == true) is { } accent
+                ? System.Windows.Automation.AutomationProperties.GetName(accent)
+                : L.T("Joule (padrão)", "Joule (default)");
+            // Natal: as linhas so em dezembro; com o tema ligado, a cor escolhida espera janeiro.
+            SeasonBlock.Visibility = Core.Look.SeasonOffered(DateTime.Today) ? Visibility.Visible : Visibility.Collapsed;
+            AccentNote.Visibility = Theme.Season != "" ? Visibility.Visible : Visibility.Collapsed;
+            SeasonNoite.IsChecked = _settings.ChristmasTheme == "noite";
+            SeasonPisca.IsChecked = _settings.ChristmasTheme == "pisca";
+            SeasonOff.IsChecked = _settings.ChristmasTheme == "off";
+            SeasonMotionSwitch.IsChecked = _settings.ChristmasAnimations;
+            SeasonMotionSwitch.IsEnabled = _settings.ChristmasTheme != "off";
+
             WidgetSwitch.IsChecked = _settings.WidgetEnabled;
             SideLeft.IsChecked = _settings.WidgetSide == "left";
             SideRight.IsChecked = _settings.WidgetSide != "left";
@@ -418,7 +453,7 @@ public partial class PanelWindow : Window
         {
             _settings.GlassBlur = BlurSwitch.IsChecked == true;
             if (_settings.GlassBlur) _settings.GlassOpacity = Math.Min(_settings.GlassOpacity, 30); // pelicula alta esconde o borrado
-            Theme.Apply(Theme.Parse(_settings.Appearance), _settings.GlassOpacity, _settings.GlassBlur);
+            Theme.Apply(_settings);
         });
         ColorsButton.Click += (_, _) => TrayController.OpenExternal("ms-settings:colors");
         ThresholdSlider.ValueChanged += (_, e) => Changed(() => _settings.LowBatteryThreshold = (int)Math.Round(e.NewValue));
@@ -438,17 +473,46 @@ public partial class PanelWindow : Window
         void SetAppearance(Appearance a) => Changed(() =>
         {
             _settings.Appearance = Theme.ToSetting(a);
-            Theme.Apply(a, _settings.GlassOpacity, _settings.GlassBlur);
+            Theme.Apply(_settings);
         });
         // ponytail: salva a cada passo do arrasto; settings.json e' pequeno.
         OpacitySlider.ValueChanged += (_, e) => Changed(() =>
         {
             _settings.GlassOpacity = (int)Math.Round(e.NewValue);
-            Theme.Apply(Theme.Parse(_settings.Appearance), _settings.GlassOpacity, _settings.GlassBlur);
+            Theme.Apply(_settings);
         });
         AppearanceGlass.Checked += (_, _) => SetAppearance(Appearance.Glass);
         AppearanceSystem.Checked += (_, _) => SetAppearance(Appearance.System);
         AppearanceSolid.Checked += (_, _) => SetAppearance(Appearance.Solid);
+
+        void SetTheme(string mode) => Changed(() =>
+        {
+            _settings.ThemeMode = mode;
+            Theme.Apply(_settings);
+        });
+        ThemeAuto.Checked += (_, _) => SetTheme("auto");
+        ThemeLight.Checked += (_, _) => SetTheme("light");
+        ThemeDark.Checked += (_, _) => SetTheme("dark");
+        foreach (System.Windows.Controls.RadioButton b in AccentPalette.Children)
+            b.Checked += (_, _) => Changed(() =>
+            {
+                _settings.AccentColor = AccentValue(b);
+                Theme.Apply(_settings);
+            });
+
+        void SetSeason(string season) => Changed(() =>
+        {
+            _settings.ChristmasTheme = season;
+            Theme.Apply(_settings);
+        });
+        SeasonNoite.Checked += (_, _) => SetSeason("noite");
+        SeasonPisca.Checked += (_, _) => SetSeason("pisca");
+        SeasonOff.Checked += (_, _) => SetSeason("off");
+        SeasonMotionSwitch.Click += (_, _) => Changed(() =>
+        {
+            _settings.ChristmasAnimations = SeasonMotionSwitch.IsChecked == true;
+            Theme.Apply(_settings);
+        });
 
         WidgetSwitch.Click += (_, _) => Changed(() => _settings.WidgetEnabled = WidgetSwitch.IsChecked == true);
         SideLeft.Checked += (_, _) => Changed(() => _settings.WidgetSide = "left");
@@ -478,6 +542,19 @@ public partial class PanelWindow : Window
         LicensesButton.Click += (_, _) => TrayController.OpenExternal(Path.Combine(AppContext.BaseDirectory, "THIRD-PARTY-NOTICES.txt"));
     }
 
+    // Valor de cada barra no ultimo desenho: quando muda, a barra anda do antigo ate o novo (Motion.GrowFrom).
+    private readonly Dictionary<string, int> _barShown = new();
+
+    private double BarFrom(DeviceRowView r)
+    {
+        if (r.ValueKind != ValueKind.Percent) return 1;
+        double from = _barShown.TryGetValue(r.Key, out int old) && old != r.Percent && r.Percent > 0 ? (double)old / r.Percent : 1;
+        _barShown[r.Key] = r.Percent;
+        return from;
+    }
+
+    private string AccentValue(System.Windows.Controls.RadioButton b) => b == AccentJoule ? "joule" : Hex(b);
+
     private static string Hex(System.Windows.Controls.RadioButton b) => "#" + ((SolidColorBrush)b.Background).Color.ToString()[3..]; // #AARRGGBB -> #RRGGBB
 
     private void Render()
@@ -489,7 +566,7 @@ public partial class PanelWindow : Window
         var consent = PanelView.NeedConsent(devices, BatteryTray.Interop.HidRequest.WaitingVid);
         var others = PanelView.Others(devices, BatteryTray.Interop.HidRequest.WaitingVid);
 
-        Rows.ItemsSource = main.Select(r => new RowItem(r, _busy && _examples is null, _spot == Spot.Others && r.IsStale ? _pulse : null)).ToList();
+        Rows.ItemsSource = main.Select(r => new RowItem(r, _busy && _examples is null, _spot == Spot.Others && r.IsStale ? _pulse : null, BarFrom(r))).ToList();
         ConsentRows.ItemsSource = consent.Select(c => new ConsentItem(c)).ToList();
         OtherRows.ItemsSource = others.Select(o => new OtherItem(o)).ToList();
 
@@ -544,8 +621,10 @@ public partial class PanelWindow : Window
 public sealed class RowItem
 {
     /// <param name="highlight">Contorno pulsando das boas-vindas; nulo = o normal do tema.</param>
-    public RowItem(DeviceRowView v, bool busy, Brush? highlight = null)
+    /// <param name="barFrom">Valor de antes / valor de agora: a barra anda dali ate o novo; 1 = parada.</param>
+    public RowItem(DeviceRowView v, bool busy, Brush? highlight = null, double barFrom = 1)
     {
+        BarFrom = barFrom;
         CardStroke = highlight ?? R("Card.Stroke");
         bool reading = busy && !v.IsLive; // "lendo" so nas linhas sob demanda
         bool stale = v.IsStale && !reading;
@@ -575,7 +654,7 @@ public sealed class RowItem
         FillWidth = new GridLength(v.Percent, GridUnitType.Star);
         RestWidth = new GridLength(100 - v.Percent, GridUnitType.Star);
 
-        BarBrush = R(v.IsLow ? "Ember.Alert" : stale ? "Level.Stale" : "Ember");
+        BarBrush = R(v.IsLow ? "Ember.Alert" : stale ? "Level.Stale" : "Ember.Bar");
         BarOpacity = reading ? 0.45 : 1;
         bool lit = !v.IsLow && !stale && !reading;
         GlowOpacity = lit ? (ShowCharge ? 0.8 : 0.5) : 0;
@@ -616,6 +695,7 @@ public sealed class RowItem
     public GridLength FillWidth { get; }
     public GridLength RestWidth { get; }
     public Brush BarBrush { get; }
+    public double BarFrom { get; }
     public double GlowOpacity { get; }
     public bool ShowShimmer { get; }
     public double BarOpacity { get; }
@@ -678,5 +758,7 @@ public sealed record Credit(string Name, string Use, string License, string Url)
         new("Pulsefire Dart RE", "HyperX Pulsefire Dart", "", "https://github.com/santeri3700/hyperx_pulsefire_dart_reverse_engineering"),
         new("RazerNariBatteryLevel", L.T("Fone Razer Nari", "Razer Nari headset"), "", "https://github.com/Modzeleczek/RazerNariBatteryLevel"),
         new("sanshoku", L.T("Teclado AULA F75", "AULA F75 keyboard"), "", "https://github.com/ushineko/sanshoku"),
+        new("Linux hid-nintendo", "Switch Pro Controller", "", "https://github.com/torvalds/linux/blob/master/drivers/hid/hid-nintendo.c"),
+        new("Wireless-Device-Battery-Monitor", L.T("Teclados no receptor 8K (GravaStar)", "Keyboards on the 8K receiver (GravaStar)"), "", "https://github.com/oissevalt/Wireless-Device-Battery-Monitor"),
     };
 }

@@ -12,18 +12,18 @@
 <p align="center"><img src="docs/images/bandeira-mx.png" alt="" height="14"> <strong>Español</strong> · <a href="README.md"><img src="docs/images/bandeira-us.png" alt="" height="14"> English</a> · <a href="README.pt-BR.md"><img src="docs/images/bandeira-br.png" alt="" height="14"> Português</a> · <a href="README.fr.md"><img src="docs/images/bandeira-fr.png" alt="" height="14"> Français</a> · <a href="README.ru.md"><img src="docs/images/bandeira-ru.png" alt="" height="14"> Русский</a> · <a href="README.zh-TW.md"><img src="docs/images/bandeira-tw.png" alt="" height="14"> 繁體中文</a> · <a href="README.tr.md">Türkçe</a></p>
 
 > [!WARNING]
-> **Antivirus warnings.** Since November 20, 2026, Windows Defender
-> (`Trojan:Win32/Yomal!rfn`) and other antivirus programs flag Joule's
-> installer and quarantine it. What they flag is the small launcher that the
-> installer tool, [Velopack](https://github.com/velopack/velopack), places next
-> to the app; Defender does not flag the Joule app itself. The app rebuilt from
-> this code matches the released binary, and Joule is not digitally signed yet,
-> which makes alarms like this more likely. Everything points to a false alarm,
-> and it has been reported to Microsoft for review. If your antivirus caught
-> Joule, you can leave it in quarantine and wait: this notice will change when
-> Microsoft replies.
+> **Avisos del antivirus.** Desde el 20 de noviembre de 2026, Windows Defender
+> (`Trojan:Win32/Yomal!rfn`) y otros antivirus detectan el instalador de Joule
+> y lo ponen en cuarentena. Lo que detectan es el pequeño lanzador que la
+> herramienta de instalación [Velopack](https://github.com/velopack/velopack)
+> coloca junto a la aplicación; Defender no detecta la aplicación Joule. La
+> aplicación compilada desde este código coincide con el binario publicado, y
+> Joule aún no tiene firma digital, lo que puede hacer más probables este tipo
+> de alertas. Todo apunta a una falsa alarma y el caso ya se reportó a Microsoft
+> para su revisión. Si tu antivirus detectó Joule, puedes dejarlo en cuarentena
+> y esperar: actualizaremos este aviso cuando Microsoft responda.
 >
-> Code signing policy: [CODE-SIGNING.md](CODE-SIGNING.md).
+> Política de firma de código: [CODE-SIGNING.md](CODE-SIGNING.md).
 
 <p align="center">
   <a href="https://github.com/DillanCidral/Joule/releases/latest/download/JouleApp-win-Setup.exe"><img src="https://img.shields.io/badge/Descargar_para_Windows-FFC21F?style=for-the-badge" alt="Descargar para Windows" height="40"></a>
@@ -72,8 +72,10 @@ Descarga `JouleApp-win-Setup.exe` con el botón de arriba o desde la
 | Controles Xbox | adaptador y cable | ✅ probado |
 | 8BitDo Ultimate 2C | cable | ✅ probado |
 | Switch Pro Controller | Bluetooth (con Steam u otro programa similar abierto) | ✅ probado |
+| GameSir Cyclone 2 | USB, modo XInput | 🧪 aún no probado |
+| GravaStar Mercury K98 Pro | 8K Wireless Receiver | ✅ probado |
 | Cualquier dispositivo Bluetooth cuya batería ya muestre Windows en *Configuración > Bluetooth* | Bluetooth | ✅ probado |
-| Ratones Logitech con LIGHTSPEED (PRO X 2 y otros) y Unifying (MX Master 2S), SteelSeries Arctis 1 y Arctis 7, VXE R1 Pro Max, VGN IO Aurora, AULA AU75, Razer Basilisk V3 Pro 35K, SteelSeries Arctis Nova 7 Gen 2, Lamzu Maya X, Dark Project Novus, HyperX Cloud Alpha 2 Wireless, AULA F75 (dongle), Pulsar TenZ, SteelSeries Arctis Nova 3P/3X, Logitech G733 | dongle | ✅ confirmado por usuarios |
+| Ratones Logitech con LIGHTSPEED (PRO X 2 y otros) y Unifying (MX Master 2S), SteelSeries Arctis 1 y Arctis 7, VXE R1 Pro Max, VGN IO Aurora, AULA AU75, Razer Basilisk V3 Pro 35K, SteelSeries Arctis Nova 7 Gen 2, Lamzu Maya X, Dark Project Novus, HyperX Cloud Alpha 2 Wireless, HyperX Cloud Alpha Wireless, AULA F75 (dongle), Pulsar TenZ, SteelSeries Arctis Nova 3P/3X, Logitech G733, Keychron G5 | dongle | ✅ confirmado por usuarios |
 | Logitech, Razer, SteelSeries, HyperX y Corsair: ratones, teclados y auriculares | dongle | 🧪 aún no probado |
 | Unas 20 marcas más: ATK, VXE, VGN, Pulsar, Dareu, AJAZZ, Lamzu, WLmouse, G-Wolves, Hitscan, K-Snake, Bytech, Motospeed, Keychron, Incott y más modelos de Attack Shark | dongle | 🧪 aún no probado |
 
@@ -96,7 +98,7 @@ En Joule, abre **Configuración > Avanzado > Enviar un dispositivo**. La aplicac
 - Nunca muestra un nivel que no haya leído. “Sin datos” significa que no hay datos, nunca “0 %”.
 - No envía nada a ningún sitio. Su único acceso a la red es para buscar actualizaciones en GitHub Releases.
 
-Detalles: [SECURITY.md](SECURITY.md).
+Detalles: [SECURITY.md](SECURITY.md). Firma de código: [CODE-SIGNING.md](CODE-SIGNING.md).
 
 </details>
 
@@ -118,6 +120,8 @@ dotnet run --project src/BatteryTray -- --demo
 </details>
 
 ## Agradecimientos
+
+La versión 0.2.5 incluye código, capturas y traducciones de [@givlsy-cleon](https://github.com/givlsy-cleon) (GravaStar Mercury K98 Pro), [@mal0andre](https://github.com/mal0andre) (HyperX Cloud Alpha Wireless), [@StateDusk](https://github.com/StateDusk) (capturas del GameSir Cyclone 2) y [@max20211410](https://github.com/max20211410) (español actualizado), y el tema claro y oscuro configurable salió de una idea de [@kaan_afk_](https://www.instagram.com/kaan_afk_/) en Instagram.
 
 La versión 0.2.4 incluye código y traducciones de [@Mex676767](https://github.com/Mex676767) (ASUS ROG Pelta), [@givlsy-cleon](https://github.com/givlsy-cleon) (Switch Pro Controller), [@max20211410](https://github.com/max20211410) (español de México) y [@kutsaltotem](https://github.com/kutsaltotem) (turco).
 

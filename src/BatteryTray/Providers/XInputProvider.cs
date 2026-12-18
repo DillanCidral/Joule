@@ -60,6 +60,8 @@ public sealed class XInputProvider : IStandaloneProvider
             ushort vid = caps?.Vid ?? 0;
             ushort pid = caps?.Pid ?? 0;
             byte subType = caps?.SubType ?? 1;
+            // O Cyclone 2 ja tem a linha da GameSir (canal HID); aqui so viria WIRED sem bateria (envio #156), uma segunda linha e um segundo "Permitir".
+            if (vid == GameSirProvider.Vid && pid == GameSirProvider.Pid) continue;
 
             string hardwareId = (vid != 0 || pid != 0) ? Known.Id(vid, pid) : "";
             string key = hardwareId.Length > 0 ? $"xinput:{hardwareId}" : $"xinput:slot{slot}";

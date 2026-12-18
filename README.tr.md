@@ -71,8 +71,10 @@ ve beta aşamasındadır.
 | DualSense (Bluetooth), DualShock 4 | Kablo veya Bluetooth (Steam ya da benzer bir uygulama açıkken) | 🧪 Henüz test edilmedi |
 | Xbox oyun kumandaları | Adaptör ve kablo | ✅ Test edildi |
 | 8BitDo Ultimate 2C | Kablo | ✅ Test edildi |
+| GameSir Cyclone 2 | USB, XInput modu | 🧪 Henüz test edilmedi |
+| GravaStar Mercury K98 Pro | 8K Wireless Receiver | ✅ Test edildi |
 | Windows’un **Ayarlar > Bluetooth** bölümünde pil seviyesini gösterdiği cihazlar | Bluetooth | ✅ Test edildi |
-| LIGHTSPEED (PRO X 2 ve diğerleri) ve Unifying (MX Master 2S) ile Logitech fareler, SteelSeries Arctis 1 ve Arctis 7, VXE R1 Pro Max, VGN IO Aurora, AULA AU75, Razer Basilisk V3 Pro 35K, SteelSeries Arctis Nova 7 Gen 2, Lamzu Maya X, Dark Project Novus, HyperX Cloud Alpha 2 Wireless, AULA F75 (alıcı), Pulsar TenZ, SteelSeries Arctis Nova 3P/3X, Logitech G733 | USB alıcısı | ✅ Kullanıcılar doğruladı |
+| LIGHTSPEED (PRO X 2 ve diğerleri) ve Unifying (MX Master 2S) ile Logitech fareler, SteelSeries Arctis 1 ve Arctis 7, VXE R1 Pro Max, VGN IO Aurora, AULA AU75, Razer Basilisk V3 Pro 35K, SteelSeries Arctis Nova 7 Gen 2, Lamzu Maya X, Dark Project Novus, HyperX Cloud Alpha 2 Wireless, HyperX Cloud Alpha Wireless, AULA F75 (alıcı), Pulsar TenZ, SteelSeries Arctis Nova 3P/3X, Logitech G733, Keychron G5 | USB alıcısı | ✅ Kullanıcılar doğruladı |
 | Logitech, Razer, SteelSeries, HyperX ve Corsair fareleri, klavyeleri ve kulaklıkları | USB alıcısı | 🧪 Henüz test edilmedi |
 | Yaklaşık 20 marka daha. ATK, VXE, VGN, Pulsar, Dareu, AJAZZ, Lamzu, WLmouse, G-Wolves, Hitscan, K-Snake, Bytech, Motospeed, Keychron, Incott ve diğer Attack Shark modelleri | USB alıcısı | 🧪 Henüz test edilmedi |
 
@@ -129,6 +131,10 @@ dotnet run --project src/BatteryTray -- --demo
 </details>
 
 ## Teşekkürler
+
+0.2.5 sürümüne [@givlsy-cleon](https://github.com/givlsy-cleon) (GravaStar Mercury K98 Pro), [@mal0andre](https://github.com/mal0andre) (HyperX Cloud Alpha Wireless), [@StateDusk](https://github.com/StateDusk) (GameSir Cyclone 2 kayıtları)
+ve [@max20211410](https://github.com/max20211410) (İspanyolca güncellemesi) kod, kayıt ve çeviri katkısında bulundu. Açık ve
+koyu tema ayarı Instagram’daki [@kaan_afk_](https://www.instagram.com/kaan_afk_/) kullanıcısının fikriydi.
 
 0.2.3 sürümüne [@DiogoLss](https://github.com/DiogoLss), [@BatuhanUyurca](https://github.com/BatuhanUyurca),
 [@Ali-Fani](https://github.com/Ali-Fani), [@mochi0820](https://github.com/mochi0820),

@@ -45,6 +45,7 @@ public sealed class ProviderRegistry
             new DualShock4Provider(),
             new RogPeltaProvider(),
             new SwitchProProvider(),
+            new GameSirProvider(),
         },
         standalone: new IStandaloneProvider[]
         {
@@ -59,6 +60,7 @@ public sealed class ProviderRegistry
             new CompxProvider(),
             new AtkMouseProvider(),
             new MercuryProvider(),
+            new BeiyingReceiverProvider(),
             new ChineseBrandsProvider(),
         });
 

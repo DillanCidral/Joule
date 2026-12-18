@@ -83,8 +83,10 @@ Baixe o `JouleApp-win-Setup.exe` pelo botão acima ou na
 | Controles Xbox | adaptador e cabo | ✅ conferido |
 | 8BitDo Ultimate 2C | cabo | ✅ conferido |
 | Switch Pro Controller | Bluetooth (com a Steam ou programa parecido aberto) | ✅ conferido |
+| GameSir Cyclone 2 | USB, modo XInput | 🧪 ainda não testado |
+| GravaStar Mercury K98 Pro | 8K Wireless Receiver | ✅ conferido |
 | Qualquer aparelho Bluetooth cuja bateria o Windows já mostre em *Configurações > Bluetooth* | Bluetooth | ✅ conferido |
-| Mouses Logitech no LIGHTSPEED (PRO X 2 e outros) e no Unifying (MX Master 2S), SteelSeries Arctis 1 e Arctis 7, VXE R1 Pro Max, VGN IO Aurora, AULA AU75, Razer Basilisk V3 Pro 35K, SteelSeries Arctis Nova 7 Gen 2, Lamzu Maya X, Dark Project Novus, HyperX Cloud Alpha 2 Wireless, AULA F75 (dongle), Pulsar TenZ, SteelSeries Arctis Nova 3P/3X, Logitech G733 | dongle | ✅ confirmado por usuários |
+| Mouses Logitech no LIGHTSPEED (PRO X 2 e outros) e no Unifying (MX Master 2S), SteelSeries Arctis 1 e Arctis 7, VXE R1 Pro Max, VGN IO Aurora, AULA AU75, Razer Basilisk V3 Pro 35K, SteelSeries Arctis Nova 7 Gen 2, Lamzu Maya X, Dark Project Novus, HyperX Cloud Alpha 2 Wireless, HyperX Cloud Alpha Wireless, AULA F75 (dongle), Pulsar TenZ, SteelSeries Arctis Nova 3P/3X, Logitech G733, Keychron G5 | dongle | ✅ confirmado por usuários |
 | Logitech, Razer, SteelSeries, HyperX e Corsair: mouses, teclados e fones | dongle | 🧪 ainda não testado |
 | Umas 20 outras marcas: ATK, VXE, VGN, Pulsar, Dareu, AJAZZ, Lamzu, WLmouse, G-Wolves, Hitscan, K-Snake, Bytech, Motospeed, Keychron, Incott e outros modelos Attack Shark | dongle | 🧪 ainda não testado |
 
@@ -153,6 +155,10 @@ O `--demo` mostra aparelhos de exemplo sem tocar em hardware nenhum. Mais em
 </details>
 
 ## Obrigado
+
+A versão 0.2.5 traz código, capturas e tradução de [@givlsy-cleon](https://github.com/givlsy-cleon) (GravaStar Mercury K98 Pro), [@mal0andre](https://github.com/mal0andre) (HyperX Cloud Alpha Wireless),
+[@StateDusk](https://github.com/StateDusk) (capturas do GameSir Cyclone 2) e [@max20211410](https://github.com/max20211410) (espanhol atualizado), e o tema claro
+e escuro configurável veio de uma ideia de [@kaan_afk_](https://www.instagram.com/kaan_afk_/) no Instagram.
 
 A versão 0.2.4 traz código e tradução de [@Mex676767](https://github.com/Mex676767) (ASUS ROG Pelta),
 [@givlsy-cleon](https://github.com/givlsy-cleon) (Switch Pro Controller), [@max20211410](https://github.com/max20211410) (espanhol do México) e

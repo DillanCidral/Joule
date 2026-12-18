@@ -77,7 +77,7 @@ public sealed class TrayController : IDisposable
         _service = service;
         _ui = Dispatcher.CurrentDispatcher;
 
-        Theme.Apply(Theme.Parse(settings.Appearance), settings.GlassOpacity, settings.GlassBlur);
+        Theme.Apply(settings);
         Microsoft.Win32.SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
 
         _panel = CreatePanel();
@@ -166,7 +166,17 @@ public sealed class TrayController : IDisposable
     /// <summary>Tela de apoio e "O que mudou", depois de uma atualizacao.</summary>
     private void ShowSupport(string updatedFrom)
     {
-        var w = new SupportWindow(_demo is null ? _settings.DevicesSeen.Count : 4, _demo is null ? _settings.LowAlerts : 12, Changes.Since(updatedFrom));
+        var w = new SupportWindow(_demo is null ? _settings.DevicesSeen.Count : 4, _demo is null ? _settings.LowAlerts : 12, Changes.Since(updatedFrom),
+            Changes.ShowsDefenderNotice(updatedFrom),
+            Changes.ShowsSeasonChoice(updatedFrom, DateTime.Today) ? _settings.ChristmasTheme : null,
+            season =>
+            {
+                _settings.ChristmasTheme = season;
+                _settings.Save();
+                Theme.Apply(_settings);
+                if (_last is not null) UpdateTrayIcon(_last);
+                _widget.ApplySettings();
+            });
         w.Show();
     }
 
@@ -297,7 +307,7 @@ public sealed class TrayController : IDisposable
         if (e.Category is Microsoft.Win32.UserPreferenceCategory.General or Microsoft.Win32.UserPreferenceCategory.Color)
             _ui.BeginInvoke(() =>
             {
-                Theme.Apply(Theme.Parse(_settings.Appearance), _settings.GlassOpacity, _settings.GlassBlur);
+                Theme.Apply(_settings);
                 if (_last is not null) UpdateTrayIcon(_last); // a barra pode ter trocado de tema
             });
     }
@@ -365,6 +375,7 @@ public sealed class TrayController : IDisposable
         if (!_turns.TryStartFull()) return;
 
         _panel.SetBusy(true);
+        _trayAnim?.Stop();
         SetTrayIcon(TrayIconFactory.Create(null, _settings.LowBatteryThreshold, reading: true));
 
         Task.Run(async () =>
@@ -386,7 +397,7 @@ public sealed class TrayController : IDisposable
                 try
                 {
                     _panel.SetBusy(false);
-                    ApplyResult(result);
+                    ApplyResult(result, fresh: true);
                     if (openPanelWhenDone) _panel.ShowNearTray();
                 }
                 catch (Exception ex) { Log.Error("BeginRefresh.Continue", ex); }
@@ -434,13 +445,16 @@ public sealed class TrayController : IDisposable
         RefreshLive(passive: true, bluetooth: false);
     }
 
-    private void ApplyResult(RefreshResult result, bool notify = false)
+    /// <param name="fresh">Leitura nova (Atualizar, abrir, aparelho que conectou), nao a escuta ao vivo: toca a animacao do Natal.</param>
+    private void ApplyResult(RefreshResult result, bool notify = false, bool fresh = false)
     {
         var before = _last;
         _last = result;
+        // App aberto na virada do mes (30/11 -> 1/12, 31/12 -> 1/1): a estacao so era recalculada no Theme.Apply (auditoria de 2026-12-08).
+        if (fresh && Look.Season(_settings.ChristmasTheme, DateTime.Today) != Theme.Season) Theme.Apply(_settings);
         _panel.ShowResult(result);
         _widget.ShowResult(result);
-        UpdateTrayIcon(result);
+        UpdateTrayIcon(result, fresh);
         ShowFoundInOnboarding(result);
         if (notify && before is not null && _demo is null) AnnounceChanges(before, result);
         if (_settings.AlertsEnabled && _demo is null) EvaluateLowBattery(result);
@@ -465,7 +479,9 @@ public sealed class TrayController : IDisposable
         _settings.Save();
     }
 
-    private void UpdateTrayIcon(RefreshResult result)
+    private System.Windows.Threading.DispatcherTimer? _trayAnim;
+
+    private void UpdateTrayIcon(RefreshResult result, bool play = false)
     {
         var rows = PanelView.MainRows(result.Devices, _settings.LowBatteryThreshold, DateTime.UtcNow);
 
@@ -474,8 +490,23 @@ public sealed class TrayController : IDisposable
 
         // Verde so quando todos os que tem numero estao em 100% informando a carga (o icone fala do mais fraco).
         bool full = rows.Where(r => r.ValueKind == ValueKind.Percent).ToList() is { Count: > 0 } pct && pct.All(r => r.IsFull);
-        SetTrayIcon(TrayIconFactory.Create(weakest, _settings.LowBatteryThreshold, full: full));
+        int low = _settings.LowBatteryThreshold;
+        _trayAnim?.Stop();
+        SetTrayIcon(TrayIconFactory.Create(weakest, low, full: full, season: Theme.Season));
         _tray.Text = TooltipText(rows);
+
+        // Natal: leitura nova toca o enfeite (~1,5 s) e volta ao icone parado; bateria baixa fica sem.
+        if (!play || !Theme.SeasonMotion || !(weakest >= low)) return;
+        int frame = 0;
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(110) };
+        timer.Tick += (_, _) =>
+        {
+            bool done = frame == TrayIconFactory.Frames;
+            SetTrayIcon(TrayIconFactory.Create(weakest, low, full: full, season: Theme.Season, frame: done ? -1 : frame++));
+            if (done) timer.Stop();
+        };
+        _trayAnim = timer;
+        timer.Start();
     }
 
     private void SetTrayIcon(System.Drawing.Icon icon)
@@ -601,7 +632,7 @@ public sealed class TrayController : IDisposable
             {
                 try
                 {
-                    if (result is not null && !ReferenceEquals(result, previous) && ReferenceEquals(_last, previous)) ApplyResult(result, notify: true);
+                    if (result is not null && !ReferenceEquals(result, previous) && ReferenceEquals(_last, previous)) ApplyResult(result, notify: true, fresh: true);
                     FinishPendingNotices();
                 }
                 catch (Exception ex) { Log.Error("Conexao.Continue", ex); }

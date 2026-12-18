@@ -52,6 +52,12 @@ public static class Theme
 
     public static event Action? Changed;
 
+    /// <summary>Tema de Natal em uso: "noite", "pisca" ou "" (Core.Look.Season).</summary>
+    public static string Season { get; private set; } = "";
+
+    /// <summary>Enfeites com movimento: Natal ligado, chave "Animacoes do tema" e animacoes do Windows.</summary>
+    public static bool SeasonMotion { get; private set; }
+
     public static Appearance Parse(string? value) => value?.ToLowerInvariant() switch
     {
         "system" => Appearance.System,
@@ -66,11 +72,21 @@ public static class Theme
         _ => "glass",
     };
 
-    /// <param name="glassOpacity">Opacidade da pelicula do vidro, em % (so no vidro tingido).</param>
-    /// <param name="blur">Desfocar o fundo no vidro tingido (so vale com a transparencia do Windows ligada).</param>
-    public static void Apply(Appearance requested, int glassOpacity = 50, bool blur = false)
+    /// <summary>
+    /// Aparencia, pelicula e desfoque do vidro, tema claro/escuro e cor de destaque, tudo das configuracoes.
+    /// O tema "auto" segue o Windows; o icone da bandeja segue a barra de tarefas a parte (TrayIconFactory).
+    /// </summary>
+    public static void Apply(Core.Settings s)
     {
-        IsDark = ReadDword(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 0) != 1;
+        Appearance requested = Parse(s.Appearance);
+        int glassOpacity = s.GlassOpacity;
+        bool blur = s.GlassBlur;
+        IsDark = s.ThemeMode switch
+        {
+            "light" => false,
+            "dark" => true,
+            _ => ReadDword(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 0) != 1,
+        };
 
         // So o Sistema (Mica) depende de "Efeitos de transparencia": desligado,
         // o Windows nao pinta Mica e o app usa Solido. O vidro tingido e' pelicula
@@ -99,7 +115,14 @@ public static class Theme
         // Pele Joule (identidade-visual/finais/joule/2026-11-10_joule-tokens_v2.css):
         // amarelo da brasa (tokens v2, 2026-11-10) no vidro e no solido; o Sistema segue a cor de destaque do Windows.
         // Barra e anel eram neutros (amarelo em barra le como "atencao"); desde 2026-11-10 usam a Brasa, abaixo.
-        if (AppInfo.IsTest)
+        bool custom = s.AccentColor.StartsWith('#');
+        if (custom)
+        {
+            // Cor escolhida (2026-12-08): vale em toda aparencia e tambem no Teste; la so o ponto do nome segue violeta.
+            res["Accent"] = Brush("#FF" + s.AccentColor[1..]);
+            res["Accent.Foreground"] = Brush(Core.Look.DarkText(s.AccentColor) ? "#FF161616" : "#FFFFFFFF");
+        }
+        else if (AppInfo.IsTest)
         {
             // Canal de teste: violeta em toda aparencia, para nunca confundir com o main.
             res["Accent"] = Brush("#FFB57BFF");
@@ -116,9 +139,14 @@ public static class Theme
             res["Accent.Foreground"] = Brush("#FF161616");
         }
         // Destaque como TEXTO: o amarelo some no tema claro (tokens v3: #826313, 5,1:1 no #F3F3F3; era #84660B ate 2026-11-12).
-        res["Accent.Text"] = !AppInfo.IsTest && Current != Appearance.System && !IsDark ? Brush("#FF826313") : res["Accent"];
+        res["Accent.Text"] = custom
+            ? IsDark ? res["Accent"] : Brush("#FF" + Core.Look.Readable(s.AccentColor)[1..])
+            : !AppInfo.IsTest && Current != Appearance.System && !IsDark ? Brush("#FF826313") : res["Accent"];
         res["Accent.Windows"] = new SolidColorBrush(AccentColor(IsDark)); // alca do widget em "Tema do Windows"
-        res["Brand.Dot"] = Brush(AppInfo.IsTest ? "#FFB57BFF" : "#FFFFC21F");
+        res["Brand.Dot"] = Brush(AppInfo.IsTest ? "#FFB57BFF" : custom ? "#FF" + s.AccentColor[1..] : "#FFFFC21F");
+        Season = Core.Look.Season(s.ChristmasTheme, DateTime.Today);
+        SeasonMotion = Season != "" && s.ChristmasAnimations && Motion.Enabled;
+        if (Season != "") ApplySeason(res);
         res["Level.Fill"] = Brush(IsDark ? "#FFE6E6E6" : "#FF1F1F1F");
         res["Level.Alert"] = Brush(IsDark ? "#FFFF99A4" : "#FFC42B1C");
         res["Level.Full"] = Brush(IsDark ? "#FFC8E05A" : "#FF5F7A10"); // lima da identidade ("verde le como cheio"); no claro, escurecido para aparecer no fundo branco
@@ -131,11 +159,55 @@ public static class Theme
         Color track = ((SolidColorBrush)res["Level.Track"]).Color;
         res["Ember.Color"] = ember;
         res["Ember"] = Fade(IsDark ? Mix(ember, Colors.White, 0.5) : Mix(ember, Colors.Black, 0.2), ember, 0.15); // no escuro, o miolo #FFE38A do icone
+        // Pisca-pisca: a barra do painel vira listra de bengala; o resto da brasa (anel, raio, ponto ao vivo) fica.
+        res["Ember.Bar"] = Season == "pisca" ? Candy(ember, (Color)ColorConverter.ConvertFromString(IsDark ? "#FFF1EC" : "#F6CFC9")) : res["Ember"];
         res["Ember.Alert"] = Fade(IsDark ? Mix(alert, Colors.White, 0.35) : Mix(alert, Colors.Black, 0.2), alert, 0.25);
         // Trilho que se apaga antes do fim: o limite da carga nao aparece.
         res["Level.TrackFade"] = Gradient((track, 0), (track, 0.35), (WithAlpha(track, 0), 1));
 
         Changed?.Invoke();
+    }
+
+    /// <summary>
+    /// Natal (mostra aprovada em 2026-12-08: https://claude.ai/artifact/5bQGxhVL3a8ZoY1N1eUzYf): troca o tom do
+    /// fundo mantendo a transparencia de cada aparencia, a cor de destaque (vence a escolhida ate 31/12) e, no
+    /// Solido, cartao, tile, divisoria e trilho. No Teste o ponto do nome segue violeta.
+    /// </summary>
+    private static void ApplySeason(ResourceDictionary res)
+    {
+        bool noite = Season == "noite";
+        string Pick(string darkNoite, string lightNoite, string darkPisca, string lightPisca) =>
+            noite ? (IsDark ? darkNoite : lightNoite) : (IsDark ? darkPisca : lightPisca);
+
+        var tint = ((SolidColorBrush)res["Window.Tint"]).Color;
+        var hue = (Color)ColorConverter.ConvertFromString(Pick("#0E1A2B", "#E3ECF4", "#191314", "#FBF5F1"));
+        var b = new SolidColorBrush(Color.FromArgb(tint.A, hue.R, hue.G, hue.B));
+        b.Freeze();
+        res["Window.Tint"] = b;
+        if (Current == Appearance.Solid)
+        {
+            res["Card.Fill"] = Brush(Pick("#D915263A", "#D9FFFFFF", "#FF231B1D", "#FFFFFFFF")); // Noite: um pouco vazado, a neve passa atras
+            res["Tile.Fill"] = Brush(Pick("#FF1C3149", "#FFE6EEF4", "#FF2E2427", "#FFF5ECE8"));
+            res["Divider"] = Brush(Pick("#FF20344A", "#FFD8E2EA", "#FF30252A", "#FFEFE3DE"));
+            res["Level.Track"] = Brush(Pick("#FF29405A", "#FFD3DEE7", "#FF3B2E31", "#FFEADCD6"));
+        }
+        string accent = noite ? "#F2C14E" : "#E5484D";
+        res["Accent"] = Brush("#FF" + accent[1..]);
+        res["Accent.Foreground"] = Brush(Core.Look.DarkText(accent) ? "#FF161616" : "#FFFFFFFF");
+        res["Accent.Text"] = IsDark ? res["Accent"] : Brush("#FF" + Core.Look.Readable(accent)[1..]);
+        if (!AppInfo.IsTest) res["Brand.Dot"] = res["Accent"];
+    }
+
+    /// <summary>Listras diagonais de bengala, de 6 px, repetidas.</summary>
+    private static Brush Candy(Color a, Color c)
+    {
+        var g = new LinearGradientBrush { MappingMode = BrushMappingMode.Absolute, StartPoint = new Point(0, 0), EndPoint = new Point(6, 6), SpreadMethod = GradientSpreadMethod.Repeat };
+        g.GradientStops.Add(new GradientStop(a, 0));
+        g.GradientStops.Add(new GradientStop(a, 0.5));
+        g.GradientStops.Add(new GradientStop(c, 0.5));
+        g.GradientStops.Add(new GradientStop(c, 1));
+        g.Freeze();
+        return g;
     }
 
     private static Brush Fade(Color start, Color c, double endAlpha) =>

@@ -128,7 +128,8 @@ public sealed class SteelSeriesProvider : IStandaloneProvider
 
     internal static BatteryReading? Arctis1(byte[] d, ushort _) => d[2] == 0x01 ? null : Pct(d[3], false);
 
-    internal static BatteryReading? Arctis7(byte[] d, ushort _) => Pct(d[2], false);
+    // O receptor responde 0 com o fone desligado (#326): 0 vira sem dado, nunca 0%.
+    internal static BatteryReading? Arctis7(byte[] d, ushort _) => d[2] == 0x00 ? null : Pct(d[2], false);
 
     internal static BatteryReading? Arctis7Plus(byte[] d, ushort _) => d[1] == 0x01 ? null : Pct(Steps(d[2], 4), d[3] == 0x01);
 
@@ -150,8 +151,11 @@ public sealed class SteelSeriesProvider : IStandaloneProvider
 
     internal static BatteryReading? NovaPro(byte[] d, ushort _) => d[15] == 0x01 ? null : Pct(Steps(d[6], 8), d[15] == 0x02);
 
-    /// <summary>Aerox/Prime: [1] bit 7 = carregando, resto = nivel em passos de 5% a partir de 1.</summary>
-    internal static BatteryReading? Aerox(byte[] d, ushort _) => Pct(((d[1] & 0x7F) - 1) * 5, (d[1] & 0x80) != 0);
+    /// <summary>Aerox/Prime: [1] bit 7 = carregando, resto = nivel em passos de 5% a partir de 1.
+    /// Nivel 0 = o receptor respondeu sem nivel (#106): "sem dado" com motivo claro, nao "fora da faixa (-5)".</summary>
+    internal static BatteryReading? Aerox(byte[] d, ushort _) => (d[1] & 0x7F) == 0
+        ? BatteryReading.NoData(L.T("o mouse não informou o nível", "the mouse did not report its level"))
+        : Pct(((d[1] & 0x7F) - 1) * 5, (d[1] & 0x80) != 0);
 
     internal static BatteryReading? Rival(byte[] d, ushort _) => Pct(d[0], d[2] != 0);
 }

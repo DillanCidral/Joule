@@ -27,7 +27,7 @@ public partial class WidgetWindow : Window
     private RefreshResult? _examples;
 
     /// <summary>Passar o mouse mostra os aneis com o valor; so parar em cima expande (passar rapido abria tudo).</summary>
-    private readonly DispatcherTimer _expandDelay = new() { Interval = TimeSpan.FromMilliseconds(1500) };
+    private readonly DispatcherTimer _expandDelay = new() { Interval = TimeSpan.FromMilliseconds(700) }; // 0,7 s desde 2026-12-08 (era 1,5 s)
     private readonly DispatcherTimer _collapseDelay = new() { Interval = TimeSpan.FromMilliseconds(400) };
 
     /// <summary>Nao le dispositivo nenhum: so pergunta ao Windows qual janela esta na frente.</summary>
@@ -195,7 +195,7 @@ public partial class WidgetWindow : Window
         };
     }
 
-    private void OnThemeChanged() => Dispatcher.BeginInvoke(Render);
+    private void OnThemeChanged() => Dispatcher.BeginInvoke(() => { UpdateView(); Render(); });
     private void OnDisplaySettingsChanged(object? s, EventArgs e) => Dispatcher.BeginInvoke(Place);
 
     public void ShowResult(RefreshResult result)

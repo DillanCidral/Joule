@@ -56,6 +56,22 @@ public sealed class Settings
     [JsonPropertyName("widgetOffset")]
     public double WidgetOffset { get; set; } = 0.44;
 
+    /// <summary>Tema: "auto" segue o Windows; "light" ou "dark" fixam, independente dele (2026-12-08).</summary>
+    [JsonPropertyName("themeMode")]
+    public string ThemeMode { get; set; } = "auto";
+
+    /// <summary>Cor de destaque: "joule" (o amarelo; no Sistema, a do Windows) ou "#RRGGBB" da paleta (2026-12-08).</summary>
+    [JsonPropertyName("accentColor")]
+    public string AccentColor { get; set; } = "joule";
+
+    /// <summary>Tema de Natal (2026-12-08): "noite" (padrao), "pisca" ou "off". So vale em dezembro (Look.Season).</summary>
+    [JsonPropertyName("christmasTheme")]
+    public string ChristmasTheme { get; set; } = "noite";
+
+    /// <summary>Neve e luzes com movimento. Desligado, o enfeite fica parado.</summary>
+    [JsonPropertyName("christmasAnimations")]
+    public bool ChristmasAnimations { get; set; } = true;
+
     /// <summary>Cor da alca do widget: "joule" (a do app), "windows", "white", "neutral" ou "#RRGGBB".</summary>
     [JsonPropertyName("widgetHandleColor")]
     public string WidgetHandleColor { get; set; } = "joule";
@@ -111,6 +127,9 @@ public sealed class Settings
                     s.GlassOpacity = Math.Clamp(s.GlassOpacity, 20, 95);
                     s.WidgetOffset = Math.Clamp(double.IsFinite(s.WidgetOffset) ? s.WidgetOffset : 0.44, 0, 1);
                     s.WidgetHandleColor = HandleColor(s.WidgetHandleColor);
+                    s.ThemeMode = s.ThemeMode is "light" or "dark" ? s.ThemeMode : "auto";
+                    s.AccentColor = Accent(s.AccentColor);
+                    s.ChristmasTheme = s.ChristmasTheme is "pisca" or "off" ? s.ChristmasTheme : "noite";
                     return s;
                 }
             }
@@ -121,9 +140,12 @@ public sealed class Settings
 
     /// <summary>O settings.json pode ser editado a mao: valor estranho volta para a cor do app.</summary>
     public static string HandleColor(string? value) =>
-        value is "joule" or "windows" or "white" or "neutral"
-        || (value is { Length: 7 } && value[0] == '#' && value[1..].All(Uri.IsHexDigit))
-            ? value : "joule";
+        value is "joule" or "windows" or "white" or "neutral" || IsHex(value) ? value! : "joule";
+
+    /// <summary>Idem para a cor de destaque: so "joule" ou "#RRGGBB".</summary>
+    public static string Accent(string? value) => IsHex(value) ? value! : "joule";
+
+    private static bool IsHex(string? v) => v is { Length: 7 } && v[0] == '#' && v[1..].All(Uri.IsHexDigit);
 
     public void Save()
     {

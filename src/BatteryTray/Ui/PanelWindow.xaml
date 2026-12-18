@@ -409,10 +409,14 @@
                                 <Viewbox Width="12" Height="12" Margin="0,1,4,0" Visibility="{Binding IsStale, Converter={StaticResource Vis}}">
                                     <Path Style="{StaticResource Glyph}" Data="{x:Static ui:Icons.Clock}" Stroke="{Binding AgeBrush}" />
                                 </Viewbox>
+                                <!-- Valor antigo diz que e' guardado (mostra de 2026-12-08). -->
+                                <TextBlock Style="{StaticResource Caption}" Text="{ui:Tr 'valor guardado', 'saved value'}" Foreground="{Binding AgeBrush}" Margin="0,0,4,0"
+                                           Visibility="{Binding IsStale, Converter={StaticResource Vis}}" />
                                 <TextBlock Style="{StaticResource Caption}" Text="{Binding Age}" Foreground="{Binding AgeBrush}" />
                             </StackPanel>
+                            <!-- O aviso quebra em ate duas linhas em vez de cortar a instrucao no meio (2026-12-08). -->
                             <TextBlock Style="{StaticResource Caption}" Text="{Binding Note}" Foreground="{Binding NoteBrush}"
-                                       TextTrimming="CharacterEllipsis"
+                                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="32"
                                        Visibility="{Binding ShowNote, Converter={StaticResource Vis}}" />
                         </WrapPanel>
                     </StackPanel>
@@ -449,7 +453,7 @@
                                 <ColumnDefinition Width="{Binding RestWidth}" />
                             </Grid.ColumnDefinitions>
                             <!-- Brasa: some na ponta e brilha; carregando, o reflexo vai e volta. -->
-                            <Border CornerRadius="2" Background="{Binding BarBrush}" Opacity="{Binding BarOpacity}" ClipToBounds="True">
+                            <Border CornerRadius="2" Background="{Binding BarBrush}" Opacity="{Binding BarOpacity}" ClipToBounds="True" ui:Motion.GrowFrom="{Binding BarFrom}">
                                 <Border.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="6" Color="{DynamicResource Ember.Color}" Opacity="{Binding GlowOpacity}" /></Border.Effect>
                                 <Rectangle Visibility="{Binding ShowShimmer, Converter={StaticResource Vis}}">
                                     <Rectangle.Fill>
@@ -463,10 +467,11 @@
                                     <Rectangle.Triggers>
                                         <EventTrigger RoutedEvent="Loaded">
                                             <BeginStoryboard>
-                                                <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                                <!-- Passa numa direcao so e descansa 1,4 s, como uma luz que corre (2026-12-08; era vai e volta). -->
+                                                <Storyboard RepeatBehavior="Forever" Duration="0:0:3">
                                                     <DoubleAnimation Storyboard.TargetProperty="(Shape.Fill).(Brush.RelativeTransform).(TranslateTransform.X)"
                                                                      From="-0.7" To="0.7" Duration="0:0:1.6">
-                                                        <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                                                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
                                                     </DoubleAnimation>
                                                 </Storyboard>
                                             </BeginStoryboard>
@@ -544,11 +549,13 @@
             <Grid.RenderTransform>
                 <TranslateTransform x:Name="Slide" />
             </Grid.RenderTransform>
+            <!-- Enfeites do tema de Natal (Ui/SeasonFx.cs), por cima de tudo (a neve cai no painel inteiro) e so na lista. -->
+            <Canvas x:Name="SeasonLayer" Panel.ZIndex="1" IsHitTestVisible="False" ClipToBounds="True" />
 
             <!-- ============ Lista ============ -->
             <DockPanel x:Name="MainView">
                 <!-- Cabecalho -->
-                <Grid DockPanel.Dock="Top" Margin="16,12,12,10">
+                <Grid x:Name="HeaderGrid" DockPanel.Dock="Top" Margin="16,12,12,10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -558,7 +565,12 @@
                         <!-- Marca: Geist 600 so no nome, ponto amarelo em qualquer modo (.17em, como no tokens.css); violeta no canal de teste. -->
                         <TextBlock FontFamily="pack://application:,,,/Fonts/#Geist" FontSize="15" FontWeight="SemiBold" LineHeight="20">
                             <Run x:Name="TitleText" /><InlineUIContainer BaselineAlignment="Baseline">
-                                <Ellipse Width="2.6" Height="2.6" Margin="0.6,0,0,0.4" Fill="{DynamicResource Brand.Dot}" />
+                                <Grid>
+                                    <Ellipse x:Name="BrandDot" Width="2.6" Height="2.6" Margin="0.6,0,0,0.4" Fill="{DynamicResource Brand.Dot}" />
+                                    <!-- Noite de Natal: estrela no lugar do ponto, apoiada na linha do texto como ele. -->
+                                    <Path x:Name="BrandStar" Width="7" Height="7" Margin="0.8,0,0,0" VerticalAlignment="Bottom" Stretch="Uniform" Fill="{DynamicResource Accent}"
+                                          RenderTransformOrigin="0.5,0.5" Data="{x:Static ui:SeasonFx.Star}" Visibility="Collapsed" />
+                                </Grid>
                             </InlineUIContainer>
                         </TextBlock>
                         <TextBlock x:Name="SubtitleText" Style="{StaticResource Caption}" Visibility="Collapsed" />
@@ -827,6 +839,17 @@
                         <TextBlock Style="{StaticResource GroupLabel}" Text="{ui:Tr 'Aparência', 'Appearance'}" Margin="8,16,0,6" />
                         <Border Style="{StaticResource Group}" Padding="14,12">
                             <StackPanel>
+                                <!-- Tema e cor de destaque (mostra aprovada em 2026-12-08: https://claude.ai/artifact/2XXFTR394U5oicBmsXdoaG). -->
+                                <DockPanel Margin="0,0,0,12">
+                                    <Border DockPanel.Dock="Right" Style="{StaticResource SegmentTrack}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton x:Name="ThemeAuto" GroupName="ThemeMode" Style="{StaticResource Segment}" Padding="10,5" Content="{ui:Tr 'Automático', 'Automatic'}" />
+                                            <RadioButton x:Name="ThemeLight" GroupName="ThemeMode" Style="{StaticResource Segment}" Padding="10,5" Content="{ui:Tr 'Claro', 'Light'}" />
+                                            <RadioButton x:Name="ThemeDark" GroupName="ThemeMode" Style="{StaticResource Segment}" Padding="10,5" Content="{ui:Tr 'Escuro', 'Dark'}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <TextBlock Text="{ui:Tr 'Tema', 'Theme'}" VerticalAlignment="Center" />
+                                </DockPanel>
                                 <Border Style="{StaticResource SegmentTrack}">
                                     <UniformGrid Columns="3">
                                         <RadioButton x:Name="AppearanceGlass" GroupName="Appearance" Style="{StaticResource Segment}" Padding="4,6" Content="{ui:Tr 'Vidro tingido', 'Tinted glass'}" />
@@ -856,6 +879,45 @@
                                             Minimum="20" Maximum="95" SmallChange="1" LargeChange="5" IsSnapToTickEnabled="True" TickFrequency="1" />
                                 </StackPanel>
                                 <TextBlock x:Name="AppearanceNote" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                                <!-- Cor de destaque: o valor salvo e' "joule" ou o proprio #RRGGBB (paleta em Core/Look.cs). -->
+                                <StackPanel Margin="0,14,0,0">
+                                    <DockPanel>
+                                        <TextBlock x:Name="AccentName" DockPanel.Dock="Right" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{ui:Tr 'Cor de destaque', 'Accent color'}" />
+                                    </DockPanel>
+                                    <WrapPanel x:Name="AccentPalette" Margin="-5,4,0,0">
+                                        <RadioButton x:Name="AccentJoule" GroupName="Accent" Style="{StaticResource Swatch}" Width="31" Height="31" Background="#FFC21F" AutomationProperties.Name="{ui:Tr 'Joule (padrão)', 'Joule (default)'}" />
+                                        <RadioButton GroupName="Accent" Style="{StaticResource Swatch}" Width="31" Height="31" Background="#FF5C5C" AutomationProperties.Name="{ui:Tr 'Vermelho', 'Red'}" />
+                                        <RadioButton GroupName="Accent" Style="{StaticResource Swatch}" Width="31" Height="31" Background="#FF8A3D" AutomationProperties.Name="{ui:Tr 'Laranja', 'Orange'}" />
+                                        <RadioButton GroupName="Accent" Style="{StaticResource Swatch}" Width="31" Height="31" Background="#6EE7A0" AutomationProperties.Name="{ui:Tr 'Verde', 'Green'}" />
+                                        <RadioButton GroupName="Accent" Style="{StaticResource Swatch}" Width="31" Height="31" Background="#2DD4BF" AutomationProperties.Name="{ui:Tr 'Verde-água', 'Teal'}" />
+                                        <RadioButton GroupName="Accent" Style="{StaticResource Swatch}" Width="31" Height="31" Background="#4CC2FF" AutomationProperties.Name="{ui:Tr 'Azul', 'Blue'}" />
+                                        <RadioButton GroupName="Accent" Style="{StaticResource Swatch}" Width="31" Height="31" Background="#7C8CFF" AutomationProperties.Name="{ui:Tr 'Anil', 'Indigo'}" />
+                                        <RadioButton GroupName="Accent" Style="{StaticResource Swatch}" Width="31" Height="31" Background="#C084FC" AutomationProperties.Name="{ui:Tr 'Violeta', 'Violet'}" />
+                                        <RadioButton GroupName="Accent" Style="{StaticResource Swatch}" Width="31" Height="31" Background="#F472B6" AutomationProperties.Name="{ui:Tr 'Rosa', 'Pink'}" />
+                                    </WrapPanel>
+                                    <TextBlock x:Name="AccentNote" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                               Text="{ui:Tr 'Com o tema de Natal, vale a cor dele.', 'With the Christmas theme on, its own color applies.'}" />
+                                </StackPanel>
+                                <!-- Tema de Natal (mostra aprovada em 2026-12-08: https://claude.ai/artifact/5bQGxhVL3a8ZoY1N1eUzYf); so em dezembro. -->
+                                <StackPanel x:Name="SeasonBlock" Margin="0,14,0,0">
+                                    <TextBlock Text="{ui:Tr 'Tema de Natal', 'Christmas theme'}" />
+                                    <TextBlock Style="{StaticResource Caption}" Text="{ui:Tr 'Até 31 de dezembro.', 'Until December 31.'}" />
+                                    <Border Style="{StaticResource SegmentTrack}" Margin="0,8,0,0">
+                                        <UniformGrid Columns="3">
+                                            <RadioButton x:Name="SeasonNoite" GroupName="Season" Style="{StaticResource Segment}" Padding="4,6" Content="{ui:Tr 'Noite de Natal', 'Christmas Night'}" />
+                                            <RadioButton x:Name="SeasonPisca" GroupName="Season" Style="{StaticResource Segment}" Padding="4,6" Content="{ui:Tr 'Pisca-pisca', 'Twinkle lights'}" />
+                                            <RadioButton x:Name="SeasonOff" GroupName="Season" Style="{StaticResource Segment}" Padding="4,6" Content="{ui:Tr 'Desligado', 'Off'}" />
+                                        </UniformGrid>
+                                    </Border>
+                                    <DockPanel Margin="0,12,0,0">
+                                        <ToggleButton x:Name="SeasonMotionSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" AutomationProperties.Name="{ui:Tr 'Animações do tema', 'Theme animations'}" />
+                                        <StackPanel>
+                                            <TextBlock Text="{ui:Tr 'Animações do tema', 'Theme animations'}" />
+                                            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{ui:Tr 'Desligadas, a neve e as luzes ficam paradas.', 'When off, the snow and lights stay still.'}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </StackPanel>
                             </StackPanel>
                         </Border>
 

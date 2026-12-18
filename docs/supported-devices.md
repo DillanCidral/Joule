@@ -24,9 +24,11 @@ each protocol query once per reading (see [SECURITY.md](../SECURITY.md)).
 | DualShock 4 (PS4) | cable and Bluetooth, not tested yet | listens | Same as the DualSense over Bluetooth |
 | Xbox controllers | adapter, cable | XInput | Coarse level (low / medium / full) on the adapter; "on cable" when wired |
 | Switch Pro Controller (`057E:2009`) | Bluetooth; cable not tested yet | listens | Coarse level (empty / low / medium / full) and charging. Like the DualSense over Bluetooth, it only reports battery after a program such as Steam switches it to full reports; Joule only reads what it already sends |
+| GameSir Cyclone 2 (`3537:100B`, XInput mode) | USB, not tested yet | asks | One battery question per reading on the GameSir channel (`0F F2`, the same one GameSir Connect sends to show the battery), checked against its 58% and 48% in two captures. The XInput side games use is not touched |
 | 8BitDo Ultimate 2C | cable | XInput | Only "on cable", no percentage. On the dongle it reports a false value, which Joule discards |
 | Any Bluetooth device | Bluetooth | reads Windows | The same number as *Settings > Bluetooth*. Nothing goes over the radio |
 | Zaopin ZPW MAX (8K) | `3554:F527` receiver | asks | Battery percentage confirmed on hardware |
+| GravaStar Mercury K98 Pro | `372E:106C` 8K Wireless Receiver | asks | Battery percentage and charging confirmed on hardware (96%, same as GravaStar's GS HUB). One acknowledged battery question per reading on `FF60/61`: 5 frames out, 5 ACKs back. An asleep keyboard does not answer; press a key and refresh. The AULA HERO 68 Air uses the same receiver and should work too (not tested) |
 | AULA F75 | `258A:010C` cable | presence | Shows "wired", without inventing a percentage |
 | AJAZZ 2.4G 8K | `3151:402D` GearHub-V5 receiver | asks | Receiver status `F7`; battery percentage confirmed on hardware |
 | ATK A9 Ultra V2 | `373B:11FE` 8K NANO receiver | asks | Battery percentage confirmed on hardware. A mouse asleep does not answer; move it and the next reading picks it up |
@@ -78,10 +80,12 @@ showing Joule reading it on their own PC (November 2026).
 | Lamzu Maya X | `373E:001E` 8K dongle |
 | Dark Project Novus | `3554:FB0A` VGN/VXE receiver |
 | HyperX Cloud Alpha 2 Wireless | dongle |
+| HyperX Cloud Alpha Wireless | dongle `03F0:098D` |
 | AULA F75 | `3554:FA09` receiver |
 | Pulsar TenZ Signature Edition | Pulsar 8K receiver |
 | SteelSeries Arctis Nova 3P / 3X | dongle |
 | Logitech G733 | dongle |
+| Keychron G5 | Ultra-Link 8K receiver (`3434:D028`) |
 
 ## Not tested
 
@@ -90,7 +94,7 @@ showing Joule reading it on their own PC (November 2026).
 | Logitech | Devices on Unifying, Bolt, Lightspeed and Nano receivers; headsets G533, G535, G633, G635, G733, G933, G935, G PRO, PRO X | asks (HID++ 2.0) |
 | Razer | 71 mice on dongle and cable, 13 wireless keyboards, Nari headset | asks (feature report) |
 | SteelSeries | Arctis 1, 7, 7+, Nova 3P / 5 / 7 / Pro, GameBuds; Aerox 3 / 5 / 9, Prime, Rival 3, Rival 650 | asks |
-| HyperX | Cloud II Wireless, Cloud Alpha Wireless, Cloud Alpha 2 Wireless, Cloud Flight; Pulsefire Dart | asks |
+| HyperX | Cloud II Wireless, Cloud Alpha 2 Wireless, Cloud Flight; Pulsefire Dart | asks |
 | Corsair | 22 mice and keyboards on the Slipstream dongle; Void, Void Wireless V2, HS80 Max, Virtuoso Max, Virtuoso XT / SE | asks (read only) |
 | Attack Shark | X6, X11, X11 SE, Delux M600 Pro on the same receiver as the R1 | listens |
 | M900 Pro 8K | 8K receiver `1D57:FA65`, same messages as the Attack Shark receiver | listens |

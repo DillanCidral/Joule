@@ -28,7 +28,9 @@ public static class TrayIconFactory
 
     /// <param name="percent">O mais fraco entre os que tem numero; null = sem valor.</param>
     /// <param name="reading">Leitura em curso: tres pontos.</param>
-    public static Icon Create(int? percent, int lowThreshold, bool reading = false, bool full = false)
+    /// <param name="season">Tema de Natal ("noite", "pisca" ou ""): enfeite so no estado normal; bateria baixa, lendo e sem valor ficam sem.</param>
+    /// <param name="frame">Quadro da animacao curta do enfeite (0 a <see cref="Frames"/>-1); -1 = parado.</param>
+    public static Icon Create(int? percent, int lowThreshold, bool reading = false, bool full = false, string season = "", int frame = -1)
     {
         bool lightBar = ReadDword(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "SystemUsesLightTheme") == 1;
         Color glyph = lightBar ? Color.FromArgb(0x1A, 0x1A, 0x1A) : Color.White;
@@ -77,6 +79,7 @@ public static class TrayIconFactory
                     },
                 };
                 g.FillPath(brush, pill);
+                Decorate(g, season, frame);
             }
 
             if (AppInfo.IsTest)
@@ -98,6 +101,51 @@ public static class TrayIconFactory
         finally
         {
             DestroyIcon(handle);
+        }
+    }
+
+    /// <summary>Quadros da animacao do enfeite (a 110 ms, ~1,5 s).</summary>
+    public const int Frames = 14;
+
+    private static readonly Color[] Bulbs = { Color.FromArgb(0xFF, 0x5A, 0x5F), Color.FromArgb(0x3D, 0xD6, 0x8C), Color.FromArgb(0xFF, 0xC9, 0x4D) };
+
+    /// <summary>
+    /// Enfeite do Natal (mostra aprovada em 2026-12-08, https://claude.ai/artifact/5bQGxhVL3a8ZoY1N1eUzYf):
+    /// neve em cima da pilula, com tres flocos caindo na animacao (Noite); fio com tres lampadas que acendem
+    /// uma a uma e piscam duas vezes (Pisca).
+    /// </summary>
+    private static void Decorate(Graphics g, string season, int frame)
+    {
+        if (season == "noite")
+        {
+            using var snow = new SolidBrush(Color.White);
+            using var cap = new GraphicsPath();
+            cap.AddBezier(3.6f, 10.4f, 3.8f, 7.6f, 6.8f, 6.6f, 9f, 7.5f);
+            cap.AddBezier(9f, 7.5f, 10.6f, 6.3f, 13.6f, 6.3f, 15.2f, 7.9f);
+            cap.AddBezier(15.2f, 7.9f, 16.6f, 8.1f, 17.2f, 9f, 17.2f, 10.1f);
+            cap.CloseFigure();
+            g.FillPath(snow, cap);
+            if (frame < 0) return;
+            foreach (var (x, y, start) in new[] { (9f, 0f, 0), (20f, 1f, 2), (26f, -1f, 4) })
+            {
+                float k = (frame - start) / 10f; // cada floco cai em 10 quadros, um depois do outro
+                if (k is < 0 or > 1) continue;
+                using var flake = new SolidBrush(Color.FromArgb((int)(255 * (k < 0.25f ? k / 0.25f : (1 - k) / 0.75f)), Color.White));
+                g.FillEllipse(flake, x - 1.4f, y - 3 + k * 9 - 1.4f, 2.8f, 2.8f);
+            }
+        }
+        else if (season == "pisca")
+        {
+            // Fio M1 3.5 Q7 7.5 12 5.2 T23 3.8 da mostra, em curvas cubicas (o GDI+ nao tem a quadratica).
+            using var wire = new Pen(Color.FromArgb(0x8A, 0x8A, 0x8A), 0.8f);
+            g.DrawBezier(wire, 1f, 3.5f, 5f, 6.17f, 8.67f, 6.73f, 12f, 5.2f);
+            g.DrawBezier(wire, 12f, 5.2f, 15.33f, 3.67f, 19f, 3.2f, 23f, 3.8f);
+            foreach (var (x, y, i) in new[] { (5.5f, 6.8f, 0), (11.5f, 7.4f, 1), (17.5f, 6.6f, 2) })
+            {
+                bool on = frame < 0 || (frame >= i && frame != 5 + i && frame != 7 + i); // acende em sequencia, pisca duas vezes
+                using var bulb = new SolidBrush(Color.FromArgb(on ? 255 : 70, Bulbs[i]));
+                g.FillEllipse(bulb, x - 2, y - 2.5f, 4, 5);
+            }
         }
     }
 
