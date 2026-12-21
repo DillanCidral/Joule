@@ -20,6 +20,8 @@ each protocol query once per reading (see [SECURITY.md](../SECURITY.md)).
 | Attack Shark V6 | dongle | listens | Seen only at 100% so far (the mouse sends a "full" message); lower levels use the same format as the X11 but are untested |
 | Rapoo MT760 Mini | dongle | listens | The mouse only reports when Rapoo's own software is running; otherwise Joule shows the last value with its age |
 | Razer BlackShark V3 | dongle | asks | Asks once per reading (checked on hardware); between readings it keeps what the headset reported on its own, with its age |
+| Razer BlackShark V3 Pro PS | `1532:101B` dongle, `1532:101C` cable | asks, then listens | Battery percentage confirmed on hardware, wireless and on the cable to the PC. On the cable the headset leaves the dongle and becomes a USB device of its own, shown on the same row as charging. Charging from another power source is not detected |
+| Razer BlackShark V3 Pro (PC edition) | `1532:0577` dongle, not tested yet | asks, then listens | Same question as the BlackShark V3, plus one for charging. The cable (`1532:0576`) is not read |
 | DualSense (PS5) | cable; Bluetooth not tested yet | listens | Over Bluetooth the controller only reports battery after a program such as Steam writes to it; Joule only reads what it already sends |
 | DualShock 4 (PS4) | cable and Bluetooth, not tested yet | listens | Same as the DualSense over Bluetooth |
 | Xbox controllers | adapter, cable | XInput | Coarse level (low / medium / full) on the adapter; "on cable" when wired |
