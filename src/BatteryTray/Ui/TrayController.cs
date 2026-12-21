@@ -65,12 +65,12 @@ public sealed class TrayController : IDisposable
     private readonly ReadingTurns _turns = new();
     private readonly DispatcherTimer _arrivalSettle = new() { Interval = ReadingTurns.Settle };
     /// <summary>
-    /// A headset unplugged from its cable needs a few seconds to be back on its dongle. Not a loop:
-    /// each unplug allows two readings of that device at most, the second only if the first had no level.
+    /// A headset unplugged from its cable needs a few seconds to be back on its dongle.
+    /// Not periodic: each unplug arms one wait, and then ONE reading of that device, under
+    /// the same limit as a connection (<see cref="ReadingTurns.TakeCableLeft"/>).
     /// </summary>
-    private readonly DispatcherTimer _wirelessBack = new() { Interval = TimeSpan.FromSeconds(5) };
+    private readonly DispatcherTimer _wirelessBack = new() { Interval = ReadingTurns.Gap };
     private IReadOnlyCollection<string> _cableLeft = Array.Empty<string>();
-    private int _wirelessTries;
 
     private readonly DispatcherTimer _devicesSettle = new() { Interval = TimeSpan.FromMilliseconds(2000) };
 
@@ -647,8 +647,8 @@ public sealed class TrayController : IDisposable
                     if (cableLeft.Count > 0)
                     {
                         _cableLeft = cableLeft;
-                        _wirelessTries = 0;
                         _wirelessBack.Stop();
+                        _wirelessBack.Interval = ReadingTurns.Gap;
                         _wirelessBack.Start();
                     }
                 }
@@ -658,14 +658,18 @@ public sealed class TrayController : IDisposable
         }, TaskScheduler.Default);
     }
 
-    /// <summary>The cable was unplugged a few seconds ago: read that device through its dongle.</summary>
+    /// <summary>The cable was unplugged: read that device once through its dongle.</summary>
     private void ReadWirelessAgain()
     {
         var previous = _last;
-        if (previous is null || ++_wirelessTries > 2) return;
-        if (!_turns.TryStartLive()) { _wirelessBack.Start(); return; }
-
         var keys = _cableLeft;
+        // Plugged in again or already read by a Refresh meanwhile: nothing left to ask.
+        if (previous is null || !previous.Devices.Any(d => keys.Contains(d.Key) && d.Reading.Status == ReadingStatus.NoData)) return;
+
+        var (ready, retry) = _turns.TakeCableLeft(DateTime.UtcNow);
+        if (retry is { } later) { _wirelessBack.Interval = later; _wirelessBack.Start(); }
+        if (!ready) return;
+
         Task.Run(() => _service.ReadAgain(previous, keys)).ContinueWith(task =>
         {
             var result = task.IsFaulted ? null : task.Result;
@@ -674,7 +678,6 @@ public sealed class TrayController : IDisposable
                 try
                 {
                     if (result is not null && ReferenceEquals(_last, previous)) ApplyResult(result);
-                    if (result is null || result.Devices.Any(d => keys.Contains(d.Key) && d.Reading.Status == ReadingStatus.NoData)) _wirelessBack.Start();
                 }
                 catch (Exception ex) { Log.Error("ReadWirelessAgain", ex); }
                 finally { EndLive(); }

@@ -41,6 +41,20 @@ public sealed class ReadingTurns
     public void Forget() { _arrived.Clear(); _removed.Clear(); }
 
     /// <summary>
+    /// A headset left its cable and is back on its dongle: ONE reading of it, sharing the connection
+    /// limit (at most one every <see cref="Gap"/>). Ready = the live turn is taken, call <see cref="EndLive"/>
+    /// at the end. Retry = nothing was read yet; look again after that long.
+    /// </summary>
+    public (bool Ready, TimeSpan? Retry) TakeCableLeft(DateTime nowUtc)
+    {
+        var wait = Gap - (nowUtc - _lastArrivalRead);
+        if (wait > TimeSpan.Zero) return (false, wait);
+        if (!TryStartLive()) return (false, Settle);
+        _lastArrivalRead = nowUtc;
+        return (true, null);
+    }
+
+    /// <summary>
     /// A espera venceu. Devolve o que marcar como saido e o que ler; se veio
     /// algo, a vez ao vivo ja esta tomada (chame <see cref="EndLive"/> no fim).
     /// Retry = em quanto tempo tentar de novo o que ficou para depois.

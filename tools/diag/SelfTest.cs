@@ -964,6 +964,20 @@ internal static partial class SelfTest
         Check("sem aviso nenhum nao ha o que fazer", turns.Take(t0.AddMinutes(2)) is { Arrived.Count: 0, Removed.Count: 0, Retry: null } && turns.TryStartLive());
         turns.EndLive();
 
+        // Cable unplugged, headset back on its dongle: one reading, under the same limit as a connection.
+        var cable = new ReadingTurns();
+        cable.Note("cable", arrived: true);
+        cable.Take(t0); cable.EndLive();
+        Check("cable left: within 10 s of a connection reading, waits the rest", cable.TakeCableLeft(t0.AddSeconds(4)) == (false, TimeSpan.FromSeconds(6)));
+        cable.TryStartFull();
+        Check("cable left: waits while a full reading runs", cable.TakeCableLeft(t0.AddSeconds(10)) == (false, ReadingTurns.Settle));
+        cable.EndFull();
+        Check("cable left: then reads once", cable.TakeCableLeft(t0.AddSeconds(12)) == (true, null));
+        cable.EndLive();
+        Check("cable left: unplugging again and again still reads at most every 10 s", cable.TakeCableLeft(t0.AddSeconds(15)) == (false, TimeSpan.FromSeconds(7)));
+        cable.Note("mouse", arrived: true);
+        Check("cable left: its reading counts for the next connection too", cable.Take(t0.AddSeconds(15)) is { Arrived.Count: 0, Retry: { TotalSeconds: 7 } });
+
         // --- regra 2: aparelho sumiu, parar de tocar nele ---
         var service = new ReadingService(ProviderRegistry.CreateDefault(), new ReadingCache(), new Settings());
         var shark = new HidCollection { Path = "shark", Vid = 0x1D57, Pid = 0xFA60, UsagePage = 0xFF00, Usage = 1, InputLen = 20 };
