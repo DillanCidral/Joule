@@ -232,9 +232,7 @@ internal sealed class TrayIcon : IDisposable
         SetForegroundWindow(_window.Handle);
         Menu.Placement = PlacementMode.MousePoint;
         Menu.IsOpen = true;
-        // Foca a janela do proprio Popup WPF para fechar corretamente ao clicar fora na barra ou na area de trabalho.
-        if (PresentationSource.FromVisual(Menu) is HwndSource popup)
-            SetForegroundWindow(popup.Handle);
+        // Sem focar a janela do Popup depois: isso desativava a nossa e fechava o menu no ato (0.2.6).
     }
 
     private static (bool Dark, Color Accent)? _menuThemeKey;
