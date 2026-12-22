@@ -49,7 +49,7 @@ jobs:
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 8.0.428
+          dotnet-version: 10.0.405
 
       - name: Ferramenta vpk (versao travada em .config/dotnet-tools.json)
         shell: pwsh
@@ -65,7 +65,7 @@ jobs:
       - name: Impressoes digitais (antes de assinar)
         shell: pwsh
         run: |
-          $dll = 'src/BatteryTray/obj/Release/net8.0-windows10.0.19041.0/win-x64/Joule.dll'
+          $dll = 'src/BatteryTray/obj/Release/net10.0-windows/win-x64/Joule.dll'
           "commit    $(git rev-parse HEAD)"
           "Joule.dll $((Get-FileHash $dll -Algorithm SHA256).Hash.ToLower())"
           "Joule.exe $((Get-FileHash "$env:TEMP\joule-publish-main\Joule.exe" -Algorithm SHA256).Hash.ToLower())"

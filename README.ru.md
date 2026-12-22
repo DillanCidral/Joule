@@ -85,7 +85,9 @@ Joule — небольшое приложение для Windows 11, котор�
 | Геймпады Xbox | адаптер и кабель | ✅ проверено |
 | 8BitDo Ultimate 2C | кабель | ✅ проверено |
 | Switch Pro Controller | Bluetooth (при открытом Steam или похожей программе) | ✅ проверено |
-| GameSir Cyclone 2 | USB, режим XInput | 🧪 ещё не проверено |
+| GameSir Cyclone 2 | USB, режим XInput | ✅ проверено |
+| ASUS ROG Keris Wireless AimPoint | ROG Omni Receiver | 🧪 ещё не проверено |
+| SteelSeries Arctis Nova Pro Omni | GameHub (USB) | 🧪 ещё не проверено |
 | GravaStar Mercury K98 Pro | 8K Wireless Receiver | ✅ проверено |
 | Любое Bluetooth-устройство, заряд которого Windows уже показывает в разделе *Параметры → Bluetooth и устройства* | Bluetooth | ✅ проверено |
 | Мыши Logitech через LIGHTSPEED (PRO X 2 и другие) и Unifying (MX Master 2S), SteelSeries Arctis 1 и Arctis 7, VXE R1 Pro Max, VGN IO Aurora, AULA AU75, Razer Basilisk V3 Pro 35K, SteelSeries Arctis Nova 7 Gen 2, Lamzu Maya X, Dark Project Novus, HyperX Cloud Alpha 2 Wireless, HyperX Cloud Alpha Wireless, AULA F75 (ресивер), Pulsar TenZ, SteelSeries Arctis Nova 3P/3X, Logitech G733, Keychron G5 | ресивер | ✅ подтверждено пользователями |
@@ -144,7 +146,7 @@ Bluetooth-адрес, имя ПК и имя пользователя) и сох�
 <details>
 <summary><strong>Сборка из исходников</strong></summary>
 
-Нужны Windows и [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+Нужны Windows и [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```bash
 dotnet build src/BatteryTray -c Debug
@@ -161,6 +163,9 @@ dotnet run --project src/BatteryTray -- --demo
 </details>
 
 ## Спасибо
+
+В версию 0.2.6 вошли код, захваты трафика и переводы от [@ashvintam](https://github.com/ashvintam) (Arctis Nova Pro Omni), [@kutsaltotem](https://github.com/kutsaltotem) (ROG Keris),
+[@StateDusk](https://github.com/StateDusk) (GameSir Cyclone 2, подтверждён), [@CHIKAFUSAA](https://github.com/CHIKAFUSAA) (захваты Logitech G535) и [@max20211410](https://github.com/max20211410) (обновлённый испанский).
 
 В версию 0.2.5 вошли код, захваты трафика и переводы от [@givlsy-cleon](https://github.com/givlsy-cleon) (GravaStar Mercury K98 Pro), [@mal0andre](https://github.com/mal0andre) (HyperX Cloud Alpha Wireless),
 [@StateDusk](https://github.com/StateDusk) (захваты трафика GameSir Cyclone 2) и [@max20211410](https://github.com/max20211410) (обновлённый испанский), а настройка

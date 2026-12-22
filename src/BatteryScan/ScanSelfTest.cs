@@ -229,7 +229,7 @@ internal static class ScanSelfTest
         var (back, readable) = SubmissionCheck.Parse(text);
         Check("verificar: le o JSON de dentro do .txt", back is not null && back.ReportedDevices?.Contains("Fone Redragon Zeus") == true);
         Check("verificar: arquivo do Joule nao vaza nada", back is not null && ScanPrivacy.Leaks(readable, back).Count == 0);
-        Check("verificar: aceita o .json solto do JouleScan", SubmissionCheck.Parse(System.Text.Json.JsonSerializer.Serialize(ScanPrivacy.Redact(report), ScanPrivacy.Json)).Report is not null);
+        Check("verificar: aceita o .json solto do JouleScan", SubmissionCheck.Parse(System.Text.Json.JsonSerializer.Serialize(ScanPrivacy.Redact(report), ScanJsonContext.Indented.ScanReport)).Report is not null);
         Check("verificar: texto qualquer nao e' envio", SubmissionCheck.Parse("oi, segue o arquivo").Report is null && SubmissionCheck.Parse("{ quebrado").Report is null);
         string planted = text.Replace("Fone Teste", "Fone A1:B2:C3:D4:E5:F7").Replace("\"serial\": \"[tirado]\"", "\"serial\": \"SN9X7Y5Z\"");
         var (dirty, dirtyText) = SubmissionCheck.Parse(planted);

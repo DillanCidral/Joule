@@ -180,7 +180,7 @@ public static class Spanish
         ["It may just be turned off. First of all:"] = "Puede que simplemente esté apagado. Primero:",
         ["It’s the last saved reading, not a current one. Click Refresh to read again."] = "Es la última lectura guardada, no una actual. Haz clic en Actualizar para leer de nuevo.",
         ["Joule (default)"] = "Joule (predeterminado)",
-        ["Joule doesn’t know that model yet. Send its details: it takes about two minutes and helps the next version read it."] = "Joule todavía no conoce ese modelo. Envía sus detalles: te tomará unos dos minutos y ayudará a la próxima versión pueda leerlo.",
+        ["Joule doesn’t know that model yet. Send its details: it takes about two minutes and helps the next version read it."] = "Joule todavía no conoce ese modelo. Envía sus detalles: te tomará unos dos minutos y ayudará a que una próxima versión pueda leerlo.",
         ["Joule just updated"] = "Joule acaba de actualizarse",
         ["Joule needs permission to read this device’s battery. Click to open the panel."] = "Joule necesita permiso para leer la batería de este dispositivo. Haz clic para abrir el panel.",
         ["Language"] = "Idioma",
@@ -539,44 +539,57 @@ public static class Spanish
         ["the controller only reports battery while another app (like Steam) is open"] = "el mando solo informa del nivel de batería cuando hay otra aplicación abierta, como Steam",
         ["the receiver didn’t answer; the request may not be permitted, the headset may be off, or Armoury Crate may be holding the channel"] = "el receptor no respondió; es posible que la consulta no esté permitida, que los auriculares estén apagados o que Armoury Crate esté ocupando el canal",
 
-        // New texts, still in English. Translate the right-hand side and delete "// TODO".
-        ["the mouse did not report its level"] = "the mouse did not report its level", // TODO
+        ["the mouse did not report its level"] = "el ratón no informó el nivel de batería",
+
+        ["Accent color"] = "Color de énfasis",
+        ["Automatic"] = "Automático",
+        ["Dark"] = "Oscuro",
+        ["Light"] = "Claro",
+        ["Theme"] = "Tema",
+
+        ["saved value"] = "valor guardado",
+
+        ["Christmas Night"] = "Noche navideña",
+        ["Christmas theme"] = "Tema navideño",
+        ["Default look kept"] = "Se conservó la apariencia predeterminada",
+        ["Keep the default look"] = "Mantener la apariencia predeterminada",
+        ["Lights that turn on at the top and candy-striped bars."] = "Luces que se encienden en la parte superior y barras con franjas de bastón de caramelo.",
+        ["Snow falling behind the cards and a gold star on the name."] = "Nieve detrás de las tarjetas y una estrella dorada junto al nombre.",
+        ["Theme animations"] = "Animaciones del tema",
+        ["Theme animations can be turned off in Settings › Appearance."] = "Puedes desactivar las animaciones del tema en Configuración › Apariencia.",
+        ["Twinkle lights"] = "Luces intermitentes",
+        ["Until December 31, the panel and the widget use a Christmas theme. Pick one: it changes right away, and you can switch later in Settings › Appearance."] = "Hasta el 31 de diciembre, el panel y el widget usarán un tema navideño. Elige uno: se aplicará de inmediato y podrás cambiarlo después en Configuración › Apariencia.",
+        ["Until December 31."] = "Hasta el 31 de diciembre.",
+        ["When off, the snow and lights stay still."] = "Si está desactivada, la nieve y las luces permanecen quietas.",
+        ["With the Christmas theme on, its own color applies."] = "Al activar el tema navideño, se aplica su propio color.",
+
+        ["couldn’t find the controller’s GameSir channel"] = "no se encontró el canal GameSir del mando",
+        ["the controller didn’t answer; the request may not be permitted, or GameSir Connect may be holding the channel"] = "el mando no respondió; puede que la consulta no esté permitida o que GameSir Connect esté ocupando el canal",
+
+        ["Keyboard on 8K Wireless Receiver"] = "Teclado conectado al receptor inalámbrico 8K",
+        ["couldn’t find the receiver’s FF60 channel"] = "no se encontró el canal FF60 del receptor",
+        ["the keyboard answered without a battery level"] = "el teclado respondió sin informar el nivel de batería",
+
+        ["Keyboards on the 8K receiver (GravaStar)"] = "Teclados conectados al receptor 8K (GravaStar)",
 
         // New texts, still in English. Translate the right-hand side and delete "// TODO".
-        ["Accent color"] = "Accent color", // TODO
-        ["Automatic"] = "Automatic", // TODO
-        ["Dark"] = "Dark", // TODO
-        ["Light"] = "Light", // TODO
-        ["Theme"] = "Theme", // TODO
+        ["Devices on two connections"] = "Devices on two connections", // TODO
+        ["Dongle and Bluetooth on separate rows"] = "Dongle and Bluetooth on separate rows", // TODO
+        ["Dongle and Bluetooth on the same row"] = "Dongle and Bluetooth on the same row", // TODO
+        ["Edit names"] = "Edit names", // TODO
+        ["Is it the same controller on both connections?"] = "Is it the same controller on both connections?", // TODO
+        ["Is it the same headset on both connections?"] = "Is it the same headset on both connections?", // TODO
+        ["Is it the same keyboard on both connections?"] = "Is it the same keyboard on both connections?", // TODO
+        ["Is it the same mouse on both connections?"] = "Is it the same mouse on both connections?", // TODO
+        ["Join"] = "Join", // TODO
+        ["Leave blank for the original name"] = "Leave blank for the original name", // TODO
+        ["Separate"] = "Separate", // TODO
+        ["Show less"] = "Show less", // TODO
+        ["Show more"] = "Show more", // TODO
+        ["They’re different"] = "They’re different", // TODO
 
         // New texts, still in English. Translate the right-hand side and delete "// TODO".
-        ["saved value"] = "saved value", // TODO
-
-        // New texts, still in English. Translate the right-hand side and delete "// TODO".
-        ["Christmas Night"] = "Christmas Night", // TODO
-        ["Christmas theme"] = "Christmas theme", // TODO
-        ["Default look kept"] = "Default look kept", // TODO
-        ["Keep the default look"] = "Keep the default look", // TODO
-        ["Lights that turn on at the top and candy-striped bars."] = "Lights that turn on at the top and candy-striped bars.", // TODO
-        ["Snow falling behind the cards and a gold star on the name."] = "Snow falling behind the cards and a gold star on the name.", // TODO
-        ["Theme animations"] = "Theme animations", // TODO
-        ["Theme animations can be turned off in Settings › Appearance."] = "Theme animations can be turned off in Settings › Appearance.", // TODO
-        ["Twinkle lights"] = "Twinkle lights", // TODO
-        ["Until December 31, the panel and the widget use a Christmas theme. Pick one: it changes right away, and you can switch later in Settings › Appearance."] = "Until December 31, the panel and the widget use a Christmas theme. Pick one: it changes right away, and you can switch later in Settings › Appearance.", // TODO
-        ["Until December 31."] = "Until December 31.", // TODO
-        ["When off, the snow and lights stay still."] = "When off, the snow and lights stay still.", // TODO
-        ["With the Christmas theme on, its own color applies."] = "With the Christmas theme on, its own color applies.", // TODO
-
-        // New texts, still in English. Translate the right-hand side and delete "// TODO".
-        ["couldn’t find the controller’s GameSir channel"] = "couldn’t find the controller’s GameSir channel", // TODO
-        ["the controller didn’t answer; the request may not be permitted, or GameSir Connect may be holding the channel"] = "the controller didn’t answer; the request may not be permitted, or GameSir Connect may be holding the channel", // TODO
-
-        // New texts, still in English. Translate the right-hand side and delete "// TODO".
-        ["Keyboard on 8K Wireless Receiver"] = "Keyboard on 8K Wireless Receiver", // TODO
-        ["couldn’t find the receiver’s FF60 channel"] = "couldn’t find the receiver’s FF60 channel", // TODO
-        ["the keyboard answered without a battery level"] = "the keyboard answered without a battery level", // TODO
-
-        // New texts, still in English. Translate the right-hand side and delete "// TODO".
-        ["Keyboards on the 8K receiver (GravaStar)"] = "Keyboards on the 8K receiver (GravaStar)", // TODO
+        ["Save name"] = "Save name", // TODO
+        ["Saved"] = "Saved", // TODO
     };
 }

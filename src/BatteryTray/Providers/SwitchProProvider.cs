@@ -31,6 +31,8 @@ public sealed class SwitchProProvider : IBatteryProvider
 
     public string LogicalKey(ushort vid, ushort pid) => "nintendo:switch-pro";
 
+    public bool EachPad => true;
+
     public string DisplayName(ReadContext ctx) => "Switch Pro Controller";
 
     public BatteryReading Read(ReadContext ctx)
@@ -52,13 +54,7 @@ public sealed class SwitchProProvider : IBatteryProvider
                     "o controle só informa a bateria quando outro programa (como a Steam) está aberto",
                     "the controller only reports battery while another app (like Steam) is open"));
 
-            var status = ParseStatus(report)!.Value;
-            var details = new List<string>();
-            if (status.Critical) details.Add(L.T("crítica", "critical"));
-            if (status.Charging) details.Add(L.T("carregando", "charging"));
-            if (pads.Count > 1) details.Add(L.T($"{pads.Count} controles; mostrando o primeiro", $"{pads.Count} controllers; showing the first"));
-
-            return BatteryReading.Coarse(status.Level, details.Count > 0 ? string.Join(", ", details) : null);
+            return ToReading(ParseStatus(report)!.Value);
         }
         catch (Exception ex)
         {
@@ -66,6 +62,9 @@ public sealed class SwitchProProvider : IBatteryProvider
             return BatteryReading.Error(ex.Message);
         }
     }
+
+    internal static BatteryReading ToReading(ProStatus s) =>
+        BatteryReading.Coarse(s.Level, s.Critical ? L.T("crítica", "critical") : null, s.Charging ? L.T("carregando", "charging") : null);
 
     internal readonly record struct ProStatus(string Level, bool Charging, bool Critical);
 

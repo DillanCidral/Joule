@@ -71,7 +71,9 @@ ve beta aşamasındadır.
 | DualSense (Bluetooth), DualShock 4 | Kablo veya Bluetooth (Steam ya da benzer bir uygulama açıkken) | 🧪 Henüz test edilmedi |
 | Xbox oyun kumandaları | Adaptör ve kablo | ✅ Test edildi |
 | 8BitDo Ultimate 2C | Kablo | ✅ Test edildi |
-| GameSir Cyclone 2 | USB, XInput modu | 🧪 Henüz test edilmedi |
+| GameSir Cyclone 2 | USB, XInput modu | ✅ Test edildi |
+| ASUS ROG Keris Wireless AimPoint | ROG Omni Receiver | 🧪 Henüz test edilmedi |
+| SteelSeries Arctis Nova Pro Omni | GameHub (USB) | 🧪 Henüz test edilmedi |
 | GravaStar Mercury K98 Pro | 8K Wireless Receiver | ✅ Test edildi |
 | Windows’un **Ayarlar > Bluetooth** bölümünde pil seviyesini gösterdiği cihazlar | Bluetooth | ✅ Test edildi |
 | LIGHTSPEED (PRO X 2 ve diğerleri) ve Unifying (MX Master 2S) ile Logitech fareler, SteelSeries Arctis 1 ve Arctis 7, VXE R1 Pro Max, VGN IO Aurora, AULA AU75, Razer Basilisk V3 Pro 35K, SteelSeries Arctis Nova 7 Gen 2, Lamzu Maya X, Dark Project Novus, HyperX Cloud Alpha 2 Wireless, HyperX Cloud Alpha Wireless, AULA F75 (alıcı), Pulsar TenZ, SteelSeries Arctis Nova 3P/3X, Logitech G733, Keychron G5 | USB alıcısı | ✅ Kullanıcılar doğruladı |
@@ -115,7 +117,7 @@ Cihaz desteği eklemek için [geliştirici kılavuzuna](docs/adding-a-device.md)
 <details>
 <summary><strong>Kaynak koddan derleme</strong></summary>
 
-Windows ve [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) gerekir.
+Windows ve [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) gerekir.
 
 ```bash
 dotnet build src/BatteryTray -c Debug
@@ -131,6 +133,8 @@ dotnet run --project src/BatteryTray -- --demo
 </details>
 
 ## Teşekkürler
+
+0.2.6 sürümüne [@ashvintam](https://github.com/ashvintam) (Arctis Nova Pro Omni), [@kutsaltotem](https://github.com/kutsaltotem) (ROG Keris), [@StateDusk](https://github.com/StateDusk) (GameSir Cyclone 2 onayı), [@CHIKAFUSAA](https://github.com/CHIKAFUSAA) (Logitech G535 kayıtları) ve [@max20211410](https://github.com/max20211410) (İspanyolca güncellemesi) kod, kayıt ve çeviriyle katkıda bulundu.
 
 0.2.5 sürümüne [@givlsy-cleon](https://github.com/givlsy-cleon) (GravaStar Mercury K98 Pro), [@mal0andre](https://github.com/mal0andre) (HyperX Cloud Alpha Wireless), [@StateDusk](https://github.com/StateDusk) (GameSir Cyclone 2 kayıtları)
 ve [@max20211410](https://github.com/max20211410) (İspanyolca güncellemesi) kod, kayıt ve çeviri katkısında bulundu. Açık ve

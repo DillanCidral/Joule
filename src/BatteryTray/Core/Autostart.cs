@@ -11,7 +11,7 @@ public static class Autostart
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ValueName = Ui.AppInfo.Id;
 
-    public static string ExecutablePath => Environment.ProcessPath ?? System.Windows.Forms.Application.ExecutablePath;
+    public static string ExecutablePath => Environment.ProcessPath ?? "";
 
     private static string CommandLine => $"\"{ExecutablePath}\" --startup";
 
@@ -29,6 +29,7 @@ public static class Autostart
     {
         try
         {
+            if (enabled && ExecutablePath.Length == 0) return false;
             using var key = Registry.CurrentUser.CreateSubKey(RunKey, writable: true);
             if (key is null) return false;
             if (enabled)
@@ -45,6 +46,7 @@ public static class Autostart
     {
         try
         {
+            if (ExecutablePath.Length == 0) return;
             // A limpeza do autostart "BatteryTray" de antes do Joule saiu em 2026-11-24 (auditoria, achado 15):
             // apagava a entrada de qualquer programa com esse nome, e so os PCs do dono tiveram o nome antigo.
             using var key = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);

@@ -31,6 +31,8 @@ public static class Icons
     public static readonly Geometry Back = F(null, "M12.5 4.5 7 10l5.5 5.5");
     public static readonly Geometry Clock = F("M10 3a7 7 0 1 1 0 14a7 7 0 1 1 0-14zM9.25 6.25a0.75 0.75 0 0 1 1.5 0V9.6l2.1 1.3a0.75 0.75 0 0 1-0.8 1.3l-2.45-1.5a0.75 0.75 0 0 1-0.35-0.65z");
     public static readonly Geometry Bolt = F("M11.4 2.2 5.2 11.4h4.6l-1.2 6.4 6.2-9.2h-4.6z");
+    public static readonly Geometry Pencil = F("M13 3.2a2 2 0 0 1 2.8 0l1 1a2 2 0 0 1 0 2.8l-.9.9-3.8-3.8zM11 5.2l3.8 3.8-7 7-4.4.6.6-4.4z");
+    public static readonly Geometry Check = F(null, "M4.5 10.5l3.5 3.5 7.5-8");
     public static readonly Geometry Folder = F("M2.75 6.25a1.75 1.75 0 0 1 1.75-1.75h3.25l1.75 2h6a1.75 1.75 0 0 1 1.75 1.75v5.5a1.75 1.75 0 0 1-1.75 1.75h-11a1.75 1.75 0 0 1-1.75-1.75z");
     public static readonly Geometry ChevronRight = F(null, "M7.5 4.5 13 10l-5.5 5.5");
     public static readonly Geometry Info = F("M10 3a7 7 0 1 1 0 14a7 7 0 1 1 0-14zM9.25 9.25h1.5v4.5h-1.5z" + Dot(10, 6.6, 0.9));

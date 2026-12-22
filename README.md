@@ -83,7 +83,9 @@ Get `JouleApp-win-Setup.exe` with the button above or from the
 | Xbox controllers | adapter and cable | ✅ checked |
 | 8BitDo Ultimate 2C | cable | ✅ checked |
 | Switch Pro Controller | Bluetooth (with Steam or a similar program open) | ✅ checked |
-| GameSir Cyclone 2 | USB, XInput mode | 🧪 not tested yet |
+| GameSir Cyclone 2 | USB, XInput mode | ✅ checked |
+| ASUS ROG Keris Wireless AimPoint | ROG Omni Receiver | 🧪 not tested yet |
+| SteelSeries Arctis Nova Pro Omni | GameHub (USB) | 🧪 not tested yet |
 | GravaStar Mercury K98 Pro | 8K Wireless Receiver | ✅ checked |
 | Any Bluetooth device whose battery Windows already shows in *Settings > Bluetooth* | Bluetooth | ✅ checked |
 | Logitech mice on LIGHTSPEED (PRO X 2 and others) and Unifying (MX Master 2S), SteelSeries Arctis 1 and Arctis 7, VXE R1 Pro Max, VGN IO Aurora, AULA AU75, Razer Basilisk V3 Pro 35K, SteelSeries Arctis Nova 7 Gen 2, Lamzu Maya X, Dark Project Novus, HyperX Cloud Alpha 2 Wireless, HyperX Cloud Alpha Wireless, AULA F75 (dongle), Pulsar TenZ, SteelSeries Arctis Nova 3P/3X, Logitech G733, Keychron G5 | dongle | ✅ confirmed by users |
@@ -137,7 +139,7 @@ Details: [SECURITY.md](SECURITY.md). Code signing: [CODE-SIGNING.md](CODE-SIGNIN
 <details>
 <summary><strong>Build from source</strong></summary>
 
-You need Windows and the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+You need Windows and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```bash
 dotnet build src/BatteryTray -c Debug
@@ -153,6 +155,9 @@ dotnet run --project src/BatteryTray -- --demo
 </details>
 
 ## Thanks
+
+Version 0.2.6 adds code, captures and translations from [@ashvintam](https://github.com/ashvintam) (Arctis Nova Pro Omni), [@kutsaltotem](https://github.com/kutsaltotem) (ROG Keris),
+[@StateDusk](https://github.com/StateDusk) (GameSir Cyclone 2, confirmed), [@CHIKAFUSAA](https://github.com/CHIKAFUSAA) (Logitech G535 captures) and [@max20211410](https://github.com/max20211410) (Spanish update).
 
 Version 0.2.5 adds code, captures and translations from [@givlsy-cleon](https://github.com/givlsy-cleon) (GravaStar Mercury K98 Pro), [@mal0andre](https://github.com/mal0andre) (HyperX Cloud Alpha Wireless),
 [@StateDusk](https://github.com/StateDusk) (GameSir Cyclone 2 captures) and [@max20211410](https://github.com/max20211410) (Spanish update), and the light and

@@ -130,7 +130,9 @@ public static class Theme
         }
         else if (Current == Appearance.System)
         {
-            res["Accent"] = new SolidColorBrush(AccentColor(IsDark));
+            var accent = new SolidColorBrush(AccentColor(IsDark));
+            accent.Freeze();
+            res["Accent"] = accent;
             res["Accent.Foreground"] = Brush(IsDark ? "#FF000000" : "#FFFFFFFF");
         }
         else
@@ -142,7 +144,9 @@ public static class Theme
         res["Accent.Text"] = custom
             ? IsDark ? res["Accent"] : Brush("#FF" + Core.Look.Readable(s.AccentColor)[1..])
             : !AppInfo.IsTest && Current != Appearance.System && !IsDark ? Brush("#FF826313") : res["Accent"];
-        res["Accent.Windows"] = new SolidColorBrush(AccentColor(IsDark)); // alca do widget em "Tema do Windows"
+        var windowsAccent = new SolidColorBrush(AccentColor(IsDark));
+        windowsAccent.Freeze();
+        res["Accent.Windows"] = windowsAccent; // alca do widget em "Tema do Windows"
         res["Brand.Dot"] = Brush(AppInfo.IsTest ? "#FFB57BFF" : custom ? "#FF" + s.AccentColor[1..] : "#FFFFC21F");
         Season = Core.Look.Season(s.ChristmasTheme, DateTime.Today);
         SeasonMotion = Season != "" && s.ChristmasAnimations && Motion.Enabled;

@@ -24,6 +24,16 @@ public static class SystemScan
         "bloody", "fantech", "hator", "trust", "hp accessory", "dell peripheral",
     };
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SystemPowerStatus
+    {
+        public byte ACLineStatus, BatteryFlag, BatteryLifePercent, SystemStatusFlag;
+        public uint BatteryLifeTime, BatteryFullLifeTime;
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool GetSystemPowerStatus(out SystemPowerStatus status);
+
     public static SystemInfo Collect(List<string> warnings)
     {
         var info = new SystemInfo
@@ -40,9 +50,11 @@ public static class SystemScan
 
         try
         {
-            // 255 = NoSystemBattery: desktop. Qualquer outro valor = tem bateria
-            // interna, ou seja, notebook.
-            info.HasSystemBattery = System.Windows.Forms.SystemInformation.PowerStatus.BatteryChargeStatus != System.Windows.Forms.BatteryChargeStatus.NoSystemBattery;
+            // Bit 0x80 (128) = sem bateria interna (desktop); 0xFF (255) = desconhecido (tambem tem 0x80).
+            if (GetSystemPowerStatus(out var power))
+                info.HasSystemBattery = (power.BatteryFlag & 0x80) == 0;
+            else
+                warnings.Add($"PowerStatus: erro Win32 {Marshal.GetLastWin32Error()}");
         }
         catch (Exception ex)
         {

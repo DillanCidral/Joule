@@ -119,63 +119,6 @@ internal static class Native
         SendMessage(hwnd, WM_NCACTIVATE, new IntPtr(1), IntPtr.Zero);
     }
 
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    private struct NotifyIconData
-    {
-        public int Size;
-        public IntPtr Window;
-        public uint Id, Flags, CallbackMessage;
-        public IntPtr Icon;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Tip;
-        public uint State, StateMask;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string Info;
-        public uint TimeoutOrVersion;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] public string InfoTitle;
-        public uint InfoFlags;
-        public Guid Item;
-        public IntPtr BalloonIcon;
-    }
-
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
-    private static extern bool Shell_NotifyIcon(int message, ref NotifyIconData data);
-
-    /// <summary>
-    /// Notificacao do icone da bandeja SEM o som do Windows (NIIF_NOSOUND), para
-    /// o Joule tocar o dele. O NotifyIcon do WinForms nao expoe essa opcao: a
-    /// janela e o id dele saem por reflexao. Falhou = false, e quem chama usa o
-    /// ShowBalloonTip normal. O clique continua chegando ao BalloonTipClicked.
-    /// </summary>
-    public static bool ShowSilentBalloon(System.Windows.Forms.NotifyIcon icon, string title, string text, bool warning)
-    {
-        try
-        {
-            const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
-            var fields = typeof(System.Windows.Forms.NotifyIcon).GetFields(F);
-            var window = fields.Select(f => f.GetValue(icon)).OfType<System.Windows.Forms.NativeWindow>().FirstOrDefault();
-            var idField = fields.FirstOrDefault(f => f.FieldType == typeof(uint) && f.Name.Contains("id", StringComparison.OrdinalIgnoreCase));
-            if (window is null || window.Handle == IntPtr.Zero || idField is null) return false;
-
-            var data = new NotifyIconData
-            {
-                Size = Marshal.SizeOf<NotifyIconData>(),
-                Window = window.Handle,
-                Id = (uint)idField.GetValue(icon)!,
-                Flags = 0x10, // NIF_INFO
-                Tip = "",
-                Info = text.Length > 255 ? text[..255] : text,
-                InfoTitle = title.Length > 63 ? title[..63] : title,
-                InfoFlags = (warning ? 2u : 1u) | 0x10u, // NIIF_WARNING/NIIF_INFO | NIIF_NOSOUND
-                TimeoutOrVersion = 8000,
-            };
-            return Shell_NotifyIcon(1, ref data); // NIM_MODIFY
-        }
-        catch (Exception ex)
-        {
-            Core.Log.Error("BalaoSemSom", ex);
-            return false;
-        }
-    }
-
     [StructLayout(LayoutKind.Sequential)]
     private struct Rect { public int Left, Top, Right, Bottom; }
 
@@ -320,41 +263,5 @@ internal static class Native
         // Sem menu de sistema o DWM nao desenha o "x" na moldura de vidro.
         long style = GetWindowLongPtr(hwnd, GWL_STYLE).ToInt64() & ~WS_SYSMENU;
         SetWindowLongPtr(hwnd, GWL_STYLE, new IntPtr(style));
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct NotifyIconIdentifier { public int Size; public IntPtr Hwnd; public uint Id; public Guid Item; }
-
-    [DllImport("shell32.dll")] private static extern int Shell_NotifyIconGetRect(ref NotifyIconIdentifier id, out Rect rect);
-
-    /// <summary>
-    /// Onde o icone da bandeja esta na barra de tarefas, em pixels; nulo se o
-    /// Windows nao disser ou se ele estiver escondido na setinha (o retangulo
-    /// cai dentro da area de trabalho, onde a barra nao esta). O NotifyIcon do
-    /// WinForms nao expoe janela e id: lidos por reflexao, com fallback nulo.
-    /// </summary>
-    public static PixelRect? TrayIconRect(System.Windows.Forms.NotifyIcon icon)
-    {
-        try
-        {
-            var fields = typeof(System.Windows.Forms.NotifyIcon).GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-            var window = fields.Select(f => f.GetValue(icon)).OfType<System.Windows.Forms.NativeWindow>().FirstOrDefault();
-            var idField = fields.FirstOrDefault(f => f.Name.TrimStart('_').Equals("id", StringComparison.OrdinalIgnoreCase));
-            if (window is null || window.Handle == IntPtr.Zero || idField is null) return null;
-
-            var nid = new NotifyIconIdentifier
-            {
-                Size = Marshal.SizeOf<NotifyIconIdentifier>(),
-                Hwnd = window.Handle,
-                Id = Convert.ToUInt32(idField.GetValue(icon)),
-            };
-            if (Shell_NotifyIconGetRect(ref nid, out var r) != 0 || r.Right <= r.Left) return null;
-
-            var work = MonitorAt((r.Left + r.Right) / 2, (r.Top + r.Bottom) / 2).Work;
-            int cx = (r.Left + r.Right) / 2, cy = (r.Top + r.Bottom) / 2;
-            bool insideWork = cx > work.Left && cx < work.Right && cy > work.Top && cy < work.Bottom;
-            return insideWork ? null : new PixelRect(r.Left, r.Top, r.Right, r.Bottom);
-        }
-        catch (Exception ex) { Core.Log.Error("TrayIconRect", ex); return null; }
     }
 }

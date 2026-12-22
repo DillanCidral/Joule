@@ -26,14 +26,15 @@ public sealed record DeviceRowView(
     string? Age,
     string? ChargeText,
     string? Note,
-    string Tooltip)
+    string Tooltip,
+    string Original)
 {
     /// <summary>100% num aparelho que informa a carga: verde da identidade (lima), ideia do Daniel Palma (2026-11-16). Cabo sem percentual nao entra.</summary>
     public bool IsFull => ValueKind == ValueKind.Percent && Percent == 100 && ChargeText is not null;
 }
 
 /// <summary>Uma linha de "outros": plugado, sem valor, com o motivo.</summary>
-public sealed record OtherRowView(string Key, string Name, DeviceKind Kind, string Reason);
+public sealed record OtherRowView(string Key, string Name, DeviceKind Kind, string Reason, string Original);
 
 /// <summary>Plugado, sem valor, de marca esperando licenca: fica a vista com "Permitir" (2026-11-12).</summary>
 public sealed record ConsentRowView(string Key, string Name, DeviceKind Kind, string Vid);
@@ -71,7 +72,7 @@ public static class PanelView
     /// <summary>Sem valor e com o motivo; quem espera licenca vai para <see cref="NeedConsent"/>, nao para ca.</summary>
     public static List<OtherRowView> Others(IEnumerable<DeviceEntry> devices, Func<string, string?>? waitingVid = null) =>
         devices.Where(d => d.ShowsAsOther && waitingVid?.Invoke(d.HardwareId) is null)
-            .Select(d => new OtherRowView(d.Key, d.DisplayName, d.Kind, Reason(d)))
+            .Select(d => new OtherRowView(d.Key, d.DisplayName, d.Kind, Reason(d), d.OriginalName ?? d.DisplayName))
             .OrderBy(o => o.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
@@ -126,7 +127,8 @@ public static class PanelView
             Age: d.IsLive ? null : Age(age),
             ChargeText: fromCache ? null : r.ChargeText,
             Note: note,
-            Tooltip: Tooltip(d));
+            Tooltip: Tooltip(d),
+            Original: d.OriginalName ?? d.DisplayName);
     }
 
     /// <summary>Percentuais do mais fraco ao mais forte, depois faixas, depois cabo.</summary>

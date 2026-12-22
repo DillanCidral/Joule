@@ -1,4 +1,6 @@
+using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -60,6 +62,78 @@ public partial class PanelWindow : Window
         if ((sender as FrameworkElement)?.Tag is string vid) AllowRequested?.Invoke(vid);
     }
 
+    // ---------------- nomes e pares da pessoa (MyDevices) ----------------
+
+    private bool _editing;
+    private DeviceLink? _question;
+
+    /// <summary>Todos os nomes viram campos; a lista congela ate Concluir, para uma leitura no meio nao apagar o que foi digitado.</summary>
+    private void StartEdit()
+    {
+        _editing = true;
+        Draw();
+        Dispatcher.BeginInvoke(() => Rows.MoveFocus(new TraversalRequest(FocusNavigationDirection.First)), System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
+    private void StopEdit()
+    {
+        if (!_editing) return;
+        foreach (NamedItem i in Rows.Items.OfType<NamedItem>().Concat(OtherRows.Items.OfType<NamedItem>())) SaveName(i); // o campo ainda em uso
+        _editing = false;
+        Render();
+    }
+
+    /// <summary>Cada campo se salva sozinho ao perder o foco (clique fora, Tab, Enter ou o botao de certo) e mostra "Salvo".</summary>
+    private void SaveName(NamedItem i)
+    {
+        MyDevices.Rename(_settings, i.Key, i.Original, i.Draft);
+        i.Draft = _settings.DeviceNames.GetValueOrDefault(i.Key, i.Original); // em branco, o original volta ao campo
+        if (i.Draft == i.Name) return;
+        i.Name = i.Draft;
+        i.Saved = true;
+        _settings.Save();
+        SettingsChanged?.Invoke(); // widget e bandeja ja com o nome novo
+    }
+
+    private void OnNameFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        var box = (TextBox)sender;
+        ((NamedItem)box.DataContext).Saved = false;
+        box.CaretIndex = box.Text.Length; // com o mouse, o clique em seguida poe o cursor onde foi
+    }
+
+    private void OnNameLeft(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (_editing && e.NewFocus is not System.Windows.Controls.ContextMenu && ((TextBox)sender).DataContext is NamedItem i) SaveName(i);
+        ((TextBox)sender).ScrollToHome(); // nome comprido: volta a mostrar o comeco
+    }
+
+    private void OnNameOk(object sender, RoutedEventArgs e) => Keyboard.ClearFocus();
+
+    private void OnNameKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key is not (Key.Enter or Key.Escape)) return;
+        e.Handled = true; // Esc desfaz so este campo, nao fecha o painel
+        if (e.Key == Key.Escape) { var i = (NamedItem)((TextBox)sender).DataContext; i.Draft = i.Name; }
+        Keyboard.ClearFocus();
+    }
+
+    private void AnswerLink(DeviceLink link, bool joined)
+    {
+        StopEdit(); // senao a lista congelada seguiria com as duas linhas
+        MyDevices.Answer(_settings, link, joined);
+        _settings.Save();
+        SettingsChanged?.Invoke();
+        Render();
+    }
+
+    private void OnLinkToggle(object sender, RoutedEventArgs e)
+    {
+        var link = (DeviceLink)((FrameworkElement)sender).Tag;
+        AnswerLink(link, !link.Joined);
+        LoadSettings();
+    }
+
     /// <summary>O que as boas-vindas destacam no painel.</summary>
     public enum Spot { None, Panel, Refresh, Others }
 
@@ -102,6 +176,12 @@ public partial class PanelWindow : Window
         BackButton.Click += (_, _) => ShowSettings(false);
         WireSettings();
         OthersToggle.Click += (_, _) => { _othersOpen = !_othersOpen; Render(); };
+        EditButton.Click += (_, _) => StartEdit();
+        EditDone.Click += (_, _) => StopEdit();
+        // O WPF nao tira o foco do campo quando o clique cai em area vazia.
+        PreviewMouseDown += (_, _) => { if (_editing && Keyboard.FocusedElement is TextBox { IsMouseOver: false }) Keyboard.ClearFocus(); };
+        LinkJoin.Click += (_, _) => AnswerLink(_question!, true);
+        LinkSeparate.Click += (_, _) => AnswerLink(_question!, false);
 
         // Fechar (recriacao ao trocar de aparencia) tambem desativa: esconder
         // uma janela que esta fechando lanca InvalidOperationException.
@@ -134,7 +214,11 @@ public partial class PanelWindow : Window
         Closed += (_, _) => Theme.Changed -= OnThemeChanged;
     }
 
-    private void OnThemeChanged() => Dispatcher.BeginInvoke(() => { ApplyTheme(); Render(); ShowSeason(); });
+    private void OnThemeChanged() => Dispatcher.BeginInvoke(() =>
+    {
+        if (_closing) return; // o TrayController recria o painel no mesmo aviso; o antigo pode ja ter fechado
+        ApplyTheme(); Render(); ShowSeason();
+    });
 
     /// <summary>
     /// Enfeites do Natal (Ui/SeasonFx.cs): montados quando a lista aparece, para a neve comecar do topo e as
@@ -169,7 +253,7 @@ public partial class PanelWindow : Window
         _wasDown = down;
 
         if (inside || _showcase) { _lastInsideAt = DateTime.UtcNow; return; }
-        if (pressedNow || DateTime.UtcNow - _lastInsideAt > AutoCloseAfter)
+        if (pressedNow || (!_editing && DateTime.UtcNow - _lastInsideAt > AutoCloseAfter)) // digitando, o mouse pode estar longe
         {
             _hiddenByDeactivateAt = DateTime.UtcNow; // o mesmo clique no icone nao reabre
             Dismiss();
@@ -297,6 +381,7 @@ public partial class PanelWindow : Window
 
     private void ShowSettings(bool on)
     {
+        StopEdit(); // passa por aqui tambem quando o painel fecha
         if (on) LoadSettings();
         bool wasAbout = AboutView.Visibility == Visibility.Visible;
         bool changed = (SettingsView.Visibility == Visibility.Visible) != on || wasAbout;
@@ -422,6 +507,9 @@ public partial class PanelWindow : Window
             };
 
             AboutText.Text = $"{AppInfo.Name} {AppInfo.Version}";
+
+            LinkRows.ItemsSource = _settings.DeviceLinks.Select(l => new LinkItem(l, _settings.DeviceNames.GetValueOrDefault(l.Dongle, l.Name))).ToList();
+            LinksBlock.Visibility = _settings.DeviceLinks.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
         finally { _loadingSettings = false; }
     }
@@ -557,7 +645,9 @@ public partial class PanelWindow : Window
 
     private static string Hex(System.Windows.Controls.RadioButton b) => "#" + ((SolidColorBrush)b.Background).Color.ToString()[3..]; // #AARRGGBB -> #RRGGBB
 
-    private void Render()
+    private void Render() { if (!_editing) Draw(); }
+
+    private void Draw()
     {
         var shown = _examples ?? _last;
         var devices = shown?.Devices ?? Array.Empty<DeviceEntry>();
@@ -566,9 +656,25 @@ public partial class PanelWindow : Window
         var consent = PanelView.NeedConsent(devices, BatteryTray.Interop.HidRequest.WaitingVid);
         var others = PanelView.Others(devices, BatteryTray.Interop.HidRequest.WaitingVid);
 
-        Rows.ItemsSource = main.Select(r => new RowItem(r, _busy && _examples is null, _spot == Spot.Others && r.IsStale ? _pulse : null, BarFrom(r))).ToList();
+        Rows.ItemsSource = main.Select(r => new RowItem(r, _busy && _examples is null, _spot == Spot.Others && r.IsStale ? _pulse : null, BarFrom(r)) { Editing = _editing }).ToList();
         ConsentRows.ItemsSource = consent.Select(c => new ConsentItem(c)).ToList();
-        OtherRows.ItemsSource = others.Select(o => new OtherItem(o)).ToList();
+        OtherRows.ItemsSource = others.Select(o => new OtherItem(o) { Editing = _editing }).ToList();
+
+        var ask = _examples is null ? MyDevices.Question(devices, _settings) : null;
+        _question = ask?.Link;
+        LinkCard.Visibility = ask is null ? Visibility.Collapsed : Visibility.Visible;
+        if (ask is { } q)
+        {
+            LinkIcon.Data = Icons.For(q.Kind);
+            LinkTitle.Text = q.Kind switch
+            {
+                DeviceKind.Mouse => L.T("É o mesmo mouse nas duas conexões?", "Is it the same mouse on both connections?"),
+                DeviceKind.Keyboard => L.T("É o mesmo teclado nas duas conexões?", "Is it the same keyboard on both connections?"),
+                DeviceKind.Headset => L.T("É o mesmo fone nas duas conexões?", "Is it the same headset on both connections?"),
+                _ => L.T("É o mesmo controle nas duas conexões?", "Is it the same controller on both connections?"),
+            };
+            LinkText.Text = L.T($"{q.DongleName} (dongle) e {q.BluetoothName} (Bluetooth). Juntos, viram uma linha só.", $"{q.DongleName} (dongle) and {q.BluetoothName} (Bluetooth). Joined, they become a single row.");
+        }
 
         // Cabecalho
         var low = main.Where(r => r.IsLow).ToList();
@@ -580,8 +686,8 @@ public partial class PanelWindow : Window
         SubtitleText.Visibility = subtitle is null ? Visibility.Collapsed : Visibility.Visible;
         SubtitleText.Foreground = (Brush)FindResource(!_busy && low.Count > 0 ? "Level.Alert" : "Text.Tertiary");
 
-        ReadingPill.Visibility = _busy ? Visibility.Visible : Visibility.Collapsed;
-        RefreshButton.Visibility = _busy ? Visibility.Collapsed : Visibility.Visible;
+        ReadingPill.Visibility = _busy && !_editing ? Visibility.Visible : Visibility.Collapsed;
+        RefreshButton.Visibility = _editing ? Visibility.Hidden : _busy ? Visibility.Collapsed : Visibility.Visible;
         if (_busy)
             Spin.BeginAnimation(RotateTransform.AngleProperty,
                 new DoubleAnimation(130, 490, TimeSpan.FromSeconds(1)) { RepeatBehavior = RepeatBehavior.Forever });
@@ -603,8 +709,15 @@ public partial class PanelWindow : Window
         }
 
         bool othersOpen = _othersOpen || (empty && others.Count > 0);
-        OthersBlock.Visibility = others.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        OthersLabel.Text = $"{(othersOpen ? L.T("Ocultar outros", "Hide others") : L.T("Mostrar outros", "Show others"))} ({others.Count})";
+        // Sem "outros", a linha fica como "Mostrar mais": o "Editar nomes" mora dentro dela.
+        OthersBlock.Visibility = others.Count > 0 || (main.Count > 0 && _examples is null) ? Visibility.Visible : Visibility.Collapsed;
+        OthersLabel.Text = others.Count == 0 ? (othersOpen ? L.T("Mostrar menos", "Show less") : L.T("Mostrar mais", "Show more"))
+            : $"{(othersOpen ? L.T("Ocultar outros", "Hide others") : L.T("Mostrar outros", "Show others"))} ({others.Count})";
+        EditButton.Visibility = othersOpen && _examples is null && !_editing ? Visibility.Visible : Visibility.Collapsed;
+        OthersToggle.IsHitTestVisible = !_editing;
+        EditBar.Visibility = _editing ? Visibility.Visible : Visibility.Collapsed;
+        Footer.Visibility = _editing ? Visibility.Collapsed : Visibility.Visible;
+        SettingsButton.Visibility = _editing ? Visibility.Hidden : Visibility.Visible; // Hidden: o topo nao muda de altura
         ChevronTurn.Angle = othersOpen ? 180 : 0;
         OtherRows.Visibility = othersOpen ? Visibility.Visible : Visibility.Collapsed;
 
@@ -617,19 +730,51 @@ public partial class PanelWindow : Window
     }
 }
 
+/// <summary>O nome de uma linha: texto, ou campo durante o "Editar nomes".</summary>
+public abstract class NamedItem(string key, string name, string original) : INotifyPropertyChanged
+{
+    private string _draft = name;
+    private bool _saved;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public string Key { get; } = key;
+    /// <summary>O ultimo nome salvo.</summary>
+    public string Name { get; set; } = name;
+    public string Original { get; } = original;
+
+    /// <summary>O que esta no campo. Vazio mostra o original apagado.</summary>
+    public string Draft { get => _draft; set { _draft = value; PropertyChanged?.Invoke(this, new(nameof(Draft))); } }
+
+    public bool Saved { get => _saved; set { _saved = value; PropertyChanged?.Invoke(this, new(nameof(Saved))); } }
+
+    public bool Editing { get; init; }
+    public bool Still => !Editing;
+    public double Press => Editing ? 1 : 0.985; // clicar no campo nao afunda a linha
+    public string Label => L.T($"Nome de {Original}", $"Name of {Original}");
+}
+
+/// <summary>Par respondido, nas Configuracoes.</summary>
+public sealed class LinkItem(DeviceLink link, string name)
+{
+    public DeviceLink Link { get; } = link;
+    public string Name { get; } = name;
+    public string State { get; } = link.Joined ? L.T("Dongle e Bluetooth na mesma linha", "Dongle and Bluetooth on the same row") : L.T("Dongle e Bluetooth em linhas separadas", "Dongle and Bluetooth on separate rows");
+    public string Action { get; } = link.Joined ? L.T("Separar", "Separate") : L.T("Juntar", "Join");
+}
+
 /// <summary>Linha da lista principal com as cores ja resolvidas para o tema atual.</summary>
-public sealed class RowItem
+public sealed class RowItem : NamedItem
 {
     /// <param name="highlight">Contorno pulsando das boas-vindas; nulo = o normal do tema.</param>
     /// <param name="barFrom">Valor de antes / valor de agora: a barra anda dali ate o novo; 1 = parada.</param>
-    public RowItem(DeviceRowView v, bool busy, Brush? highlight = null, double barFrom = 1)
+    public RowItem(DeviceRowView v, bool busy, Brush? highlight = null, double barFrom = 1) : base(v.Key, v.Name, v.Original)
     {
         BarFrom = barFrom;
         CardStroke = highlight ?? R("Card.Stroke");
         bool reading = busy && !v.IsLive; // "lendo" so nas linhas sob demanda
         bool stale = v.IsStale && !reading;
 
-        Name = v.Name;
         Origin = Known.OriginLabel(v.Origin);
         Icon = Icons.For(v.Kind);
         Tooltip = v.Tooltip;
@@ -669,7 +814,6 @@ public sealed class RowItem
         Seg2 = v.BandCount > 2 ? filled : track;
     }
 
-    public string Name { get; }
     public string Origin { get; }
     public Geometry Icon { get; }
     public string Tooltip { get; }
@@ -715,16 +859,14 @@ public sealed class ConsentItem(ConsentRowView v)
     public Geometry Icon { get; } = Icons.For(v.Kind);
 }
 
-public sealed class OtherItem
+public sealed class OtherItem : NamedItem
 {
-    public OtherItem(OtherRowView v)
+    public OtherItem(OtherRowView v) : base(v.Key, v.Name, v.Original)
     {
-        Name = v.Name;
         Reason = v.Reason;
         Icon = Icons.For(v.Kind);
     }
 
-    public string Name { get; }
     public string Reason { get; }
     public Geometry Icon { get; }
 }

@@ -2,7 +2,7 @@
 
 [English](architecture.md)
 
-O Joule é um executável único e autocontido, `win-x64` (.NET 8, WPF), que roda
+O Joule é um executável único e autocontido, `win-x64` (.NET 10, WPF), que roda
 sem direitos de administrador.
 
 ## Camadas

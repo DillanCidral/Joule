@@ -38,7 +38,7 @@ internal static class SubmissionCheck
         if (start < 0) return (null, readable);
         try
         {
-            var r = JsonSerializer.Deserialize<ScanReport>(json[start..], ScanPrivacy.Json);
+            var r = JsonSerializer.Deserialize(json[start..], ScanJsonContext.Indented.ScanReport);
             return (r is { Hid: not null, System: not null } ? r : null, readable);
         }
         catch (JsonException) { return (null, readable); }

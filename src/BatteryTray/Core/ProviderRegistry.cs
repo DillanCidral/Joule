@@ -44,6 +44,7 @@ public sealed class ProviderRegistry
             new DualSenseProvider(),
             new DualShock4Provider(),
             new RogPeltaProvider(),
+            new RogOmniProvider(),
             new SwitchProProvider(),
             new GameSirProvider(),
         },

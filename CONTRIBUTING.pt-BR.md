@@ -8,7 +8,7 @@ A contribuição mais útil é um aparelho: uma captura do **Mandar meu aparelho
 
 ## Compilar e testar
 
-Você precisa de Windows e do [SDK do .NET 8](https://dotnet.microsoft.com/download/dotnet/8.0).
+Você precisa de Windows e do [SDK do .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
 Rode da raiz do repositório.
 
 ```bash

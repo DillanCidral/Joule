@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
 
 namespace BatteryTray.Core;
@@ -7,19 +8,24 @@ namespace BatteryTray.Core;
 /// </summary>
 internal static class Turkish
 {
+    private static readonly ConcurrentDictionary<string, string> Cache = new(StringComparer.Ordinal);
+
     public static string Of(string text)
     {
         if (Exact.TryGetValue(text, out var translation))
             return translation;
 
-        foreach (var (pattern, replacement) in Patterns)
+        if (Cache.Count > 512) Cache.Clear();
+        return Cache.GetOrAdd(text, static key =>
         {
-            var match = pattern.Match(text);
-            if (match.Success)
-                return match.Result(replacement);
-        }
-
-        return text;
+            foreach (var (pattern, replacement) in Patterns)
+            {
+                var match = pattern.Match(key);
+                if (match.Success)
+                    return match.Result(replacement);
+            }
+            return key;
+        });
     }
 
     private static (Regex, string) P(string pattern, string replacement) =>
@@ -58,7 +64,6 @@ internal static class Turkish
         P(@"^no data right now: (.+)$", "şu anda veri yok: $1"),
         P(@"^Reading error: (.+)$", "Okuma hatası: $1"),
         P(@"^Last reading at (.+)$", "Son okuma: $1"),
-        P(@"^(\d+) controllers; showing the first$", "$1 oyun kumandası bağlı. İlki gösteriliyor"),
         P(@"^level out of range \((.+)\)$", "seviye aralık dışında ($1)"),
         P(@"^voltage out of range \((.+) mV\)$", "gerilim aralık dışında ($1 mV)"),
         P(@"^(.+): couldn’t open (.+) for reading\.$", "$1: $2 okuma için açılamadı."),
@@ -593,5 +598,25 @@ internal static class Turkish
 
         // New texts, still in English. Translate the right-hand side and delete "// TODO".
         ["Keyboards on the 8K receiver (GravaStar)"] = "Keyboards on the 8K receiver (GravaStar)", // TODO
+
+        // New texts, still in English. Translate the right-hand side and delete "// TODO".
+        ["Devices on two connections"] = "Devices on two connections", // TODO
+        ["Dongle and Bluetooth on separate rows"] = "Dongle and Bluetooth on separate rows", // TODO
+        ["Dongle and Bluetooth on the same row"] = "Dongle and Bluetooth on the same row", // TODO
+        ["Edit names"] = "Edit names", // TODO
+        ["Is it the same controller on both connections?"] = "Is it the same controller on both connections?", // TODO
+        ["Is it the same headset on both connections?"] = "Is it the same headset on both connections?", // TODO
+        ["Is it the same keyboard on both connections?"] = "Is it the same keyboard on both connections?", // TODO
+        ["Is it the same mouse on both connections?"] = "Is it the same mouse on both connections?", // TODO
+        ["Join"] = "Join", // TODO
+        ["Leave blank for the original name"] = "Leave blank for the original name", // TODO
+        ["Separate"] = "Separate", // TODO
+        ["Show less"] = "Show less", // TODO
+        ["Show more"] = "Show more", // TODO
+        ["They’re different"] = "They’re different", // TODO
+
+        // New texts, still in English. Translate the right-hand side and delete "// TODO".
+        ["Save name"] = "Save name", // TODO
+        ["Saved"] = "Saved", // TODO
     };
 }
