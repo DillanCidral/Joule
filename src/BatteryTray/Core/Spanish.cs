@@ -499,6 +499,7 @@ public static class Spanish
         ["wired; the receiver did not report a trustworthy percentage"] = "con cable; el receptor no informó un porcentaje confiable",
         ["wired; this interface does not report a trustworthy percentage"] = "con cable; esta interfaz no informa un porcentaje confiable",
 
+        // 0.2.4
         [" and "] = " y ",
         ["A note about Windows Defender"] = "Nota sobre Windows Defender",
         ["Already in Joule; now someone checked them on their own PC."] = "Ya estaban en Joule; ahora alguien confirmó que funcionan en su propio PC.",
@@ -539,6 +540,7 @@ public static class Spanish
         ["the controller only reports battery while another app (like Steam) is open"] = "el mando solo informa del nivel de batería cuando hay otra aplicación abierta, como Steam",
         ["the receiver didn’t answer; the request may not be permitted, the headset may be off, or Armoury Crate may be holding the channel"] = "el receptor no respondió; es posible que la consulta no esté permitida, que los auriculares estén apagados o que Armoury Crate esté ocupando el canal",
 
+        // 0.2.5
         ["the mouse did not report its level"] = "el ratón no informó el nivel de batería",
 
         ["Accent color"] = "Color de énfasis",
@@ -572,24 +574,23 @@ public static class Spanish
 
         ["Keyboards on the 8K receiver (GravaStar)"] = "Teclados conectados al receptor 8K (GravaStar)",
 
-        // New texts, still in English. Translate the right-hand side and delete "// TODO".
-        ["Devices on two connections"] = "Devices on two connections", // TODO
-        ["Dongle and Bluetooth on separate rows"] = "Dongle and Bluetooth on separate rows", // TODO
-        ["Dongle and Bluetooth on the same row"] = "Dongle and Bluetooth on the same row", // TODO
-        ["Edit names"] = "Edit names", // TODO
-        ["Is it the same controller on both connections?"] = "Is it the same controller on both connections?", // TODO
-        ["Is it the same headset on both connections?"] = "Is it the same headset on both connections?", // TODO
-        ["Is it the same keyboard on both connections?"] = "Is it the same keyboard on both connections?", // TODO
-        ["Is it the same mouse on both connections?"] = "Is it the same mouse on both connections?", // TODO
-        ["Join"] = "Join", // TODO
-        ["Leave blank for the original name"] = "Leave blank for the original name", // TODO
-        ["Separate"] = "Separate", // TODO
-        ["Show less"] = "Show less", // TODO
-        ["Show more"] = "Show more", // TODO
-        ["They’re different"] = "They’re different", // TODO
+        // 0.2.7
+        ["Devices on two connections"] = "Dispositivos en dos conexiones",
+        ["Dongle and Bluetooth on separate rows"] = "Dongle y Bluetooth en filas separadas",
+        ["Dongle and Bluetooth on the same row"] = "Dongle y Bluetooth en la misma fila",
+        ["Edit names"] = "Editar nombres",
+        ["Is it the same controller on both connections?"] = "¿Es el mismo mando en ambas conexiones?",
+        ["Is it the same headset on both connections?"] = "¿Son los mismos auriculares en ambas conexiones?",
+        ["Is it the same keyboard on both connections?"] = "¿Es el mismo teclado en ambas conexiones?",
+        ["Is it the same mouse on both connections?"] = "¿Es el mismo ratón en ambas conexiones?",
+        ["Join"] = "Combinar",
+        ["Leave blank for the original name"] = "Déjalo en blanco para conservar el nombre original",
+        ["Separate"] = "Separar",
+        ["Show less"] = "Mostrar menos",
+        ["Show more"] = "Mostrar más",
+        ["They’re different"] = "Son diferentes",
 
-        // New texts, still in English. Translate the right-hand side and delete "// TODO".
-        ["Save name"] = "Save name", // TODO
-        ["Saved"] = "Saved", // TODO
+        ["Save name"] = "Guardar nombre",
+        ["Saved"] = "Guardado",
     };
 }
