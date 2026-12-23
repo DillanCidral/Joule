@@ -499,7 +499,7 @@ public static class Spanish
         ["wired; the receiver did not report a trustworthy percentage"] = "con cable; el receptor no informó un porcentaje confiable",
         ["wired; this interface does not report a trustworthy percentage"] = "con cable; esta interfaz no informa un porcentaje confiable",
 
-        // 0.2.3
+        // 0.2.4
         [" and "] = " y ",
         ["A note about Windows Defender"] = "Nota sobre Windows Defender",
         ["Already in Joule; now someone checked them on their own PC."] = "Ya estaban en Joule; ahora alguien confirmó que funcionan en su propio PC.",
@@ -540,7 +540,7 @@ public static class Spanish
         ["the controller only reports battery while another app (like Steam) is open"] = "el mando solo informa del nivel de batería cuando hay otra aplicación abierta, como Steam",
         ["the receiver didn’t answer; the request may not be permitted, the headset may be off, or Armoury Crate may be holding the channel"] = "el receptor no respondió; es posible que la consulta no esté permitida, que los auriculares estén apagados o que Armoury Crate esté ocupando el canal",
 
-        // 0.2.4
+        // 0.2.5
         ["the mouse did not report its level"] = "el ratón no informó el nivel de batería",
 
         ["Accent color"] = "Color de énfasis",
