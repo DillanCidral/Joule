@@ -39,7 +39,9 @@ public sealed class ProviderRegistry
         {
             new AttackSharkProvider(),
             new RapooProvider(),
-            new BlackSharkProvider(),
+            BlackSharkProvider.V3(),
+            BlackSharkProvider.V3Pro(),
+            BlackSharkProvider.V3ProPs(),
             new IncottProvider(),
             new DualSenseProvider(),
             new DualShock4Provider(),

@@ -3,6 +3,15 @@ using BatteryTray.Interop;
 namespace BatteryTray.Core;
 
 /// <summary>
+/// One device with two USB ids: wireless through a dongle, and itself on its cable.
+/// Unplugging the cable leaves the dongle, so the row must be read again, once the wireless link is back.
+/// </summary>
+public interface ICableAndDongleProvider
+{
+    bool IsCable(ushort vid, ushort pid);
+}
+
+/// <summary>
 /// Provider que mantem um listener passivo aberto enquanto o app roda, para
 /// dispositivos que so falam quando o software do fabricante pergunta.
 ///

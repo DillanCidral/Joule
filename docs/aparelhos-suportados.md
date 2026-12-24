@@ -21,6 +21,8 @@ quer dizer que cada consulta do protocolo é enviada uma vez por leitura (veja o
 | Attack Shark V6 | dongle | escuta | Visto só em 100% até agora (o mouse manda uma mensagem de "cheio"); níveis menores seguem o formato do X11, mas não foram testados |
 | Rapoo MT760 Mini | dongle | escuta | O mouse só informa com o programa da Rapoo aberto; sem ele, o Joule mostra o último valor com a idade |
 | Razer BlackShark V3 | dongle | pergunta | Pergunta uma vez por leitura (conferido no aparelho); entre leituras guarda o que o fone informou sozinho, com a idade |
+| Razer BlackShark V3 Pro PS | dongle `1532:101B`, cabo `1532:101C` | pergunta, depois escuta | Percentual confirmado no aparelho, sem fio e no cabo ligado ao PC. No cabo o fone sai do dongle e vira um aparelho USB próprio, mostrado na mesma linha como carregando. Carga por outra fonte não é detectada |
+| Razer BlackShark V3 Pro (edição de PC) | dongle `1532:0577`, ainda não testado | pergunta, depois escuta | A mesma pergunta do BlackShark V3, mais uma para a carga. O cabo (`1532:0576`) não é lido |
 | DualSense (PS5) | cabo; Bluetooth ainda não testado | escuta | Por Bluetooth o controle só informa a bateria depois que um programa como a Steam escreve nele; o Joule só lê o que ele já manda |
 | DualShock 4 (PS4) | cabo e Bluetooth, ainda não testado | escuta | Igual ao DualSense no Bluetooth |
 | Controles Xbox | adaptador, cabo | XInput | Faixa (baixa / média / cheia) pelo adaptador; "no cabo" quando plugado |

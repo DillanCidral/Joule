@@ -68,6 +68,14 @@ public sealed class TrayController : IDisposable
     private DeviceWatch? _watch;
     private readonly ReadingTurns _turns = new();
     private readonly DispatcherTimer _arrivalSettle = new() { Interval = ReadingTurns.Settle };
+    /// <summary>
+    /// A headset unplugged from its cable needs a few seconds to be back on its dongle.
+    /// Not periodic: each unplug arms one wait, and then ONE reading of that device, under
+    /// the same limit as a connection (<see cref="ReadingTurns.TakeCableLeft"/>).
+    /// </summary>
+    private readonly DispatcherTimer _wirelessBack = new() { Interval = ReadingTurns.Gap };
+    private IReadOnlyCollection<string> _cableLeft = Array.Empty<string>();
+
     private readonly DispatcherTimer _devicesSettle = new() { Interval = TimeSpan.FromMilliseconds(2000) };
 
     private OnboardingWindow? _onboarding;
@@ -124,6 +132,7 @@ public sealed class TrayController : IDisposable
             }
             catch (Exception ex) { Log.Error("DeviceWatch", ex); }
             _arrivalSettle.Tick += (_, _) => { _arrivalSettle.Stop(); OnArrivalSettled(); };
+            _wirelessBack.Tick += (_, _) => { _wirelessBack.Stop(); ReadWirelessAgain(); };
             _devicesSettle.Tick += (_, _) => { _devicesSettle.Stop(); RefreshLive(passive: false, bluetooth: true, notify: true); };
         }
 
@@ -647,10 +656,11 @@ public sealed class TrayController : IDisposable
         if (retry is { } later) { _arrivalSettle.Interval = later; _arrivalSettle.Start(); }
         if (removed.Count == 0 && arrived.Count == 0) return;
 
+        IReadOnlyCollection<string> cableLeft = Array.Empty<string>();
         Task.Run(() =>
         {
             var r = previous;
-            if (removed.Count > 0) r = _service.MarkRemoved(r, removed) ?? r;
+            if (removed.Count > 0 && _service.MarkRemoved(r, removed) is { } marked) { r = marked; cableLeft = marked.CableLeft; }
             if (arrived.Count > 0) r = _service.ReadArrived(r, arrived, plan => _ui.BeginInvoke(() => BeginNotices(plan))) ?? r;
             return r;
         }).ContinueWith(task =>
@@ -662,8 +672,42 @@ public sealed class TrayController : IDisposable
                 {
                     if (result is not null && !ReferenceEquals(result, previous) && ReferenceEquals(_last, previous)) ApplyResult(result, notify: true, fresh: true);
                     FinishPendingNotices();
+                    if (cableLeft.Count > 0)
+                    {
+                        _cableLeft = cableLeft;
+                        _wirelessBack.Stop();
+                        _wirelessBack.Interval = ReadingTurns.Gap;
+                        _wirelessBack.Start();
+                    }
                 }
                 catch (Exception ex) { Log.Error("Conexao.Continue", ex); }
+                finally { EndLive(); }
+            });
+        }, TaskScheduler.Default);
+    }
+
+    /// <summary>The cable was unplugged: read that device once through its dongle.</summary>
+    private void ReadWirelessAgain()
+    {
+        var previous = _last;
+        var keys = _cableLeft;
+        // Plugged in again or already read by a Refresh meanwhile: nothing left to ask.
+        if (previous is null || !previous.Devices.Any(d => keys.Contains(d.Key) && d.Reading.Status == ReadingStatus.NoData)) return;
+
+        var (ready, retry) = _turns.TakeCableLeft(DateTime.UtcNow);
+        if (retry is { } later) { _wirelessBack.Interval = later; _wirelessBack.Start(); }
+        if (!ready) return;
+
+        Task.Run(() => _service.ReadAgain(previous, keys)).ContinueWith(task =>
+        {
+            var result = task.IsFaulted ? null : task.Result;
+            _ui.BeginInvoke(() =>
+            {
+                try
+                {
+                    if (result is not null && ReferenceEquals(_last, previous)) ApplyResult(result);
+                }
+                catch (Exception ex) { Log.Error("ReadWirelessAgain", ex); }
                 finally { EndLive(); }
             });
         }, TaskScheduler.Default);
@@ -883,6 +927,7 @@ public sealed class TrayController : IDisposable
         _updateTimer.Stop();
         _arrivalSettle.Stop();
         _devicesSettle.Stop();
+        _wirelessBack.Stop();
         _watch?.Dispose();
         try { _service.Dispose(); } catch { }
         try { _tray.Dispose(); } catch { }

@@ -12,6 +12,9 @@ public static class Known
         ["1D57:FA61"] = L.T("Mouse Attack Shark (cabo)", "Attack Shark mouse (wired)"),
         ["24AE:1871"] = "Rapoo MT760 Mini",
         ["1532:057A"] = "Razer BlackShark V3",
+        ["1532:0577"] = "Razer BlackShark V3 Pro",
+        ["1532:101B"] = "Razer BlackShark V3 Pro PS",
+        ["1532:101C"] = "Razer BlackShark V3 Pro PS",
         ["373B:10F0"] = "ATK 1K DONGLE-PAW",
         ["373B:107C"] = "ATK Mercury I / M1",
         ["291D:385D"] = L.T("MCHOSE V9 PRO (headset)", "MCHOSE V9 PRO (headset)"),
@@ -51,6 +54,9 @@ public static class Known
         ["1D57:FA61"] = DeviceKind.Mouse,
         ["24AE:1871"] = DeviceKind.Mouse,
         ["1532:057A"] = DeviceKind.Headset,
+        ["1532:0577"] = DeviceKind.Headset,
+        ["1532:101B"] = DeviceKind.Headset,
+        ["1532:101C"] = DeviceKind.Headset,
         ["0B05:1B84"] = DeviceKind.Headset, // ROG Pelta receiver
         ["0B05:1ACE"] = DeviceKind.Mouse, // ROG Omni Receiver
         ["373B:10F0"] = DeviceKind.Mouse,
@@ -72,6 +78,7 @@ public static class Known
     {
         "054C:0CE6", // DualSense: so o cabo entrega bateria
         "1D57:FA61", // Attack Shark plugado no cabo
+        "1532:101C", // BlackShark V3 Pro PS on its cable
     };
 
     public static DeviceKind Kind(ushort vid, ushort pid) =>

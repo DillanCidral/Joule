@@ -259,6 +259,34 @@ internal static partial class SelfTest
         Null("blackshark curto demais", BlackSharkProvider.ParsePercent(Bs(len: 13)));
         var bsAsk = BlackSharkProvider.BuildRequest();
         Check("blackshark pergunta: 64 bytes, classe 21, XOR C7 (conferido no aparelho)", bsAsk.Length == 64 && bsAsk[10] == 0x21 && bsAsk[62] == 0xC7);
+        // V3 Pro (HeadsetControl #661): same battery question, plus charging (2A, checksum CC).
+        var bsCharge = BlackSharkProvider.BuildRequest(0x2A);
+        Check("blackshark v3 pro charging question: class 2A, XOR CC", bsCharge[10] == 0x2A && bsCharge[62] == 0xCC);
+        Eq("blackshark v3 pro 79%", 79, BlackSharkProvider.ParsePercent(Bs(bat: 0x4F)));
+        Null("blackshark v3 pro off (FF) is not a percentage", BlackSharkProvider.ParsePercent(Bs(bat: 0xFF)));
+        Check("blackshark v3 pro off (FF) is still an answer", BlackSharkProvider.IsReply(Bs(bat: 0xFF), 0x21));
+        Check("blackshark v3 pro: charging answer is not taken as battery", BlackSharkProvider.IsReply(Bs(cls: 0x2A, bat: 1), 0x2A)
+            && !BlackSharkProvider.IsReply(Bs(cls: 0x2A, bat: 1), 0x21) && BlackSharkProvider.ParsePercent(Bs(cls: 0x2A, bat: 1)) is null);
+        Check("blackshark v3 pro: own notice (02) and short report are not answers",
+            !BlackSharkProvider.IsReply(Bs(sub: 0x02), 0x21) && !BlackSharkProvider.IsReply(Bs(len: 13), 0x21));
+
+        // V3 Pro PS (captures of a real 1532:101B): 0x34 while Synapse showed 52%, then a notice with 0x31.
+        Eq("blackshark v3 pro ps 52% (answer)", 52, BlackSharkProvider.ParseHeard(Bs(bat: 0x34)));
+        Eq("blackshark v3 pro ps 49% (its own notice)", 49, BlackSharkProvider.ParseHeard(Bs(sub: 0x02, bat: 0x31)));
+        var bsDongle = Bs(sub: 0x02, bat: 0x31); bsDongle[9] = 0x00;
+        Null("blackshark v3 pro: the dongle's own notice is ignored", BlackSharkProvider.ParseHeard(bsDongle));
+        Null("blackshark v3 pro: off (FF) is never heard as a level", BlackSharkProvider.ParseHeard(Bs(bat: 0xFF)));
+        Null("blackshark v3 pro: other notices are not battery", BlackSharkProvider.ParseHeard(Bs(cls: 0x55, sub: 0x02, bat: 1)));
+        var bsWrongId = Bs(sub: 0x02); bsWrongId[0] = 0x07;
+        Null("blackshark v3 pro: wrong report id", BlackSharkProvider.ParseHeard(bsWrongId));
+
+        // V3 Pro PS on its cable (1532:101C): same question with byte 9 = 00.
+        var bsCable = BlackSharkProvider.BuildRequest(0x21, 0x00);
+        Check("blackshark cable question: byte 9 = 00, XOR 47", bsCable[9] == 0x00 && bsCable[10] == 0x21 && bsCable[62] == 0x47);
+        var bsWired = Bs(); bsWired[9] = 0x00;
+        Check("blackshark cable: its answer counts on the cable, not on the dongle",
+            BlackSharkProvider.IsReply(bsWired, 0x21, 0x00) && !BlackSharkProvider.IsReply(bsWired, 0x21)
+            && BlackSharkProvider.ParseHeard(bsWired, 0x00) == 35 && BlackSharkProvider.ParseHeard(bsWired) is null);
 
         // --- Switch Pro Controller: 0x30/0x21, byte 2 bits 7..5 = nivel 0..4, bit 4 = carregando ---
         // Relatorio real (Bluetooth, Steam aberta): 30 A5 40 ... -> nivel 2 (baixa), descarregando.
@@ -439,7 +467,13 @@ internal static partial class SelfTest
         Check("1D57:FA61 -> AttackShark", registry.Resolve(0x1D57, 0xFA61)?.Name == "AttackShark");
         Check("1D57:FA65 (receptor 8K, #157) -> AttackShark", registry.Resolve(0x1D57, 0xFA65)?.Name == "AttackShark");
         Check("24AE:1871 -> Rapoo", registry.Resolve(0x24AE, 0x1871)?.Name == "Rapoo");
-        Check("1532:057A -> BlackShark", registry.Resolve(0x1532, 0x057A)?.Name == "BlackShark");
+        Check("1532:057A -> BlackShark", registry.Resolve(0x1532, 0x057A)?.Name == "BlackSharkV3");
+        Check("1532:101C (cable) and 101B (dongle) are the same row", registry.Resolve(0x1532, 0x101C) is { } bsPs && ReferenceEquals(bsPs, registry.Resolve(0x1532, 0x101B))
+            && Known.Origin(0x1532, 0x101C) == "Cabo");
+        Check("1532:101B -> BlackShark V3 Pro PS", registry.Resolve(0x1532, 0x101B)?.LogicalKey(0x1532, 0x101B) == "razer:blackshark v3 pro ps");
+        Check("1532:0577 -> BlackShark V3 Pro", registry.Resolve(0x1532, 0x0577)?.Name == "BlackSharkV3Pro"
+            && registry.Resolve(0x1532, 0x0577)!.LogicalKey(0x1532, 0x0577) == "razer:blackshark v3 pro"
+            && registry.Resolve(0x1532, 0x057A)!.LogicalKey(0x1532, 0x057A) == "razer:blackshark v3");
         Check("054C:0CE6 -> DualSense", registry.Resolve(0x054C, 0x0CE6)?.Name == "DualSense");
         Check("054C:05C4 -> DualShock 4", registry.Resolve(0x054C, 0x05C4)?.Name == "DualShock 4");
         Check("054C:09CC -> DualShock 4", registry.Resolve(0x054C, 0x09CC)?.Name == "DualShock 4");
@@ -956,6 +990,20 @@ internal static partial class SelfTest
         turns.EndLive();
         Check("sem aviso nenhum nao ha o que fazer", turns.Take(t0.AddMinutes(2)) is { Arrived.Count: 0, Removed.Count: 0, Retry: null } && turns.TryStartLive());
         turns.EndLive();
+
+        // Cable unplugged, headset back on its dongle: one reading, under the same limit as a connection.
+        var cable = new ReadingTurns();
+        cable.Note("cable", arrived: true);
+        cable.Take(t0); cable.EndLive();
+        Check("cable left: within 10 s of a connection reading, waits the rest", cable.TakeCableLeft(t0.AddSeconds(4)) == (false, TimeSpan.FromSeconds(6)));
+        cable.TryStartFull();
+        Check("cable left: waits while a full reading runs", cable.TakeCableLeft(t0.AddSeconds(10)) == (false, ReadingTurns.Settle));
+        cable.EndFull();
+        Check("cable left: then reads once", cable.TakeCableLeft(t0.AddSeconds(12)) == (true, null));
+        cable.EndLive();
+        Check("cable left: unplugging again and again still reads at most every 10 s", cable.TakeCableLeft(t0.AddSeconds(15)) == (false, TimeSpan.FromSeconds(7)));
+        cable.Note("mouse", arrived: true);
+        Check("cable left: its reading counts for the next connection too", cable.Take(t0.AddSeconds(15)) is { Arrived.Count: 0, Retry: { TotalSeconds: 7 } });
 
         // --- regra 2: aparelho sumiu, parar de tocar nele ---
         var service = new ReadingService(ProviderRegistry.CreateDefault(), new ReadingCache(), new Settings());

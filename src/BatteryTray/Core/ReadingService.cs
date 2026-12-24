@@ -13,6 +13,9 @@ public sealed class RefreshResult
 
     /// <summary>Chaves que uma leitura de conexao acabou de ler: o aviso diz "conectou" mesmo se a linha ja existia (controle que foi para o cabo).</summary>
     public IReadOnlyCollection<string> Arrived { get; init; } = Array.Empty<string>();
+
+    /// <summary>Devices whose cable was just unplugged while their dongle stayed: read them again (ReadAgain) once wireless is back.</summary>
+    public IReadOnlyCollection<string> CableLeft { get; init; } = Array.Empty<string>();
 }
 
 /// <summary>
@@ -238,9 +241,20 @@ public sealed class ReadingService : IDisposable
             var lostPads = removed.Where(IsPad).Select(c => "#" + PadId(c)).ToList();
             if (lost.Count == 0 && lostPads.Count == 0) return null;
 
+            // Same device, still reachable by its dongle: the row stays, but what the cable said is over.
+            var cableLeft = _lastClaims.Where(c => c.Key is ICableAndDongleProvider cable
+                    && removed.Any(r => lost.Contains(r.HardwareId) && cable.IsCable(r.Vid, r.Pid)))
+                .Select(c => c.Key.LogicalKey(c.Value[0].Vid, c.Value[0].Pid)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
             var devices = previous.Devices.Select(d =>
             {
                 if (!d.IsConnected || d.Key.StartsWith("bt:", StringComparison.OrdinalIgnoreCase)) return d;
+                if (cableLeft.Contains(d.Key))
+                    return new DeviceEntry
+                    {
+                        Key = d.Key, DisplayName = d.DisplayName, HardwareId = d.HardwareId, ProviderName = d.ProviderName,
+                        Reading = BatteryReading.NoData(), Kind = d.Kind, Origin = "Dongle", Cache = _cache.Get(d.Key), IsConnected = true,
+                    };
                 var mine = d.HardwareId.Split(", ", StringSplitOptions.RemoveEmptyEntries);
                 // Dois controles iguais: sai so o que foi desligado. Se o que ficou nao tem linha, e' o mesmo por Bluetooth (CableEcho): a linha fica.
                 bool padGone = lostPads.Any(id => d.Key.EndsWith(id, StringComparison.Ordinal))
@@ -254,7 +268,7 @@ public sealed class ReadingService : IDisposable
                     Cache = d.Cache, IsConnected = false,
                 };
             }).ToList();
-            return new RefreshResult { Devices = devices, WhenUtc = previous.WhenUtc, FatalError = previous.FatalError };
+            return new RefreshResult { Devices = devices, WhenUtc = previous.WhenUtc, FatalError = previous.FatalError, CableLeft = cableLeft };
         }
         catch (Exception ex)
         {
@@ -264,8 +278,41 @@ public sealed class ReadingService : IDisposable
         finally { _oneAtATime.Release(); }
     }
 
+    /// <summary>One reading of these devices only, over the previous result (a cable was unplugged). No scan. Null = another reading is running.</summary>
+    public RefreshResult? ReadAgain(RefreshResult previous, IReadOnlyCollection<string> keys)
+    {
+        if (!_oneAtATime.Wait(0)) return null;
+        try
+        {
+            HidRequest.NewReading(_settings.ListenOnly, _settings.AskAllowedVids);
+            var fresh = new Dictionary<string, DeviceEntry>(StringComparer.OrdinalIgnoreCase);
+            foreach (var (provider, claimed) in _lastClaims)
+            {
+                if (!keys.Contains(provider.LogicalKey(claimed[0].Vid, claimed[0].Pid))) continue;
+                if (ReadHid(provider, claimed, _lastCollections) is not { } entry) continue;
+                fresh[entry.Key] = entry;
+                Log.Write($"Cable unplugged, read again: {entry.DisplayName}: {Describe(entry.Reading)}");
+            }
+            if (fresh.Count == 0) return null;
+            _cache.Save();
+            var devices = previous.Devices.Select(d => fresh.TryGetValue(d.Key, out var f) ? f : d).ToList();
+            devices.Sort(CompareForDisplay);
+            return new RefreshResult { Devices = devices, WhenUtc = previous.WhenUtc, FatalError = previous.FatalError };
+        }
+        catch (Exception ex)
+        {
+            Log.Error("ReadAgain", ex);
+            return null;
+        }
+        finally { _oneAtATime.Release(); }
+    }
+
     /// <summary>So o --selftest: faz de conta que a ultima varredura viu estas colecoes, sem varrer.</summary>
     internal void RememberForTest(IEnumerable<HidCollection> collections) => _lastCollections = collections.ToList();
+
+    /// <summary>Tests only: the claims the last scan would have made.</summary>
+    internal void ClaimForTest() => _lastClaims = _lastCollections.Where(c => _registry.Resolve(c.Vid, c.Pid) is not null)
+        .GroupBy(c => _registry.Resolve(c.Vid, c.Pid)!).ToDictionary(g => g.Key, g => g.ToList());
 
     /// <summary>Executa uma leitura completa. Pode bloquear alguns segundos: chame fora da UI thread.</summary>
     public RefreshResult Refresh()
@@ -502,7 +549,8 @@ public sealed class ReadingService : IDisposable
             IsConnected = true,
             Kind = Known.Kind(first.Vid, first.Pid),
             Origin = pad.Length > 0 ? (IsBluetooth(first) ? "Bluetooth" : "Cabo")
-                : reading.Status == ReadingStatus.Charging ? "Cabo" : Known.Origin(first.Vid, first.Pid),
+                : reading.Status == ReadingStatus.Charging
+                    || (provider is ICableAndDongleProvider cable && claimed.Any(c => cable.IsCable(c.Vid, c.Pid))) ? "Cabo" : Known.Origin(first.Vid, first.Pid),
             // Escuta aberta e relatorio recente: o valor chega sozinho. Um
             // mouse que dorme ha horas deixa de ser "ao vivo" e mostra a idade.
             IsLive = provider is IPassiveListenerProvider { IsListening: true }
