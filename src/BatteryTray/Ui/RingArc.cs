@@ -35,6 +35,10 @@ public sealed class RingArc : FrameworkElement
     public bool RoundCap { get => (bool)GetValue(RoundCapProperty); set => SetValue(RoundCapProperty, value); }
 
     private bool _sparking;
+    private DrawingGroup? _trackDrawing;
+    private (Color Color, double W, double H) _trackKey;
+    private Pen?[]? _arcPens;
+    private (Color Color, int Count, bool RoundStart) _arcPenKey;
 
     public RingArc()
     {
@@ -43,7 +47,7 @@ public sealed class RingArc : FrameworkElement
 
     private void Start()
     {
-        double to = Math.Clamp(Fraction, 0, 1);
+        double to = double.IsFinite(Fraction) ? Math.Clamp(Fraction, 0, 1) : 0;
         if (From is not double from || Math.Abs(from - to) < 0.001 || !IsLoaded || !SystemParameters.ClientAreaAnimation)
         {
             BeginAnimation(ShownProperty, null);
@@ -72,18 +76,32 @@ public sealed class RingArc : FrameworkElement
         Point At(double f) => new(c.X + r * Math.Sin(f * 2 * Math.PI), c.Y - r * Math.Cos(f * 2 * Math.PI));
 
         // Gradiente ao longo do arco: o WPF nao tem, entao o arco vira trechos curtos de opacidade decrescente.
-        void Faded(Color color, double upTo, Func<double, double> alpha, bool roundStart)
+        Pen[] BuildPens(Color color, int n, Func<double, double> alpha, bool roundStart)
         {
-            int n = Math.Max(2, (int)Math.Ceiling(upTo * 60));
+            var pens = new Pen[n];
             for (int i = 0; i < n; i++)
             {
                 double a = alpha((i + 0.5) / n);
                 if (a <= 0.01) continue;
-                var pen = new Pen(new SolidColorBrush(Color.FromArgb((byte)Math.Round(color.A * a), color.R, color.G, color.B)), 3)
+                var b = new SolidColorBrush(Color.FromArgb((byte)Math.Round(color.A * a), color.R, color.G, color.B));
+                b.Freeze();
+                var pen = new Pen(b, 3)
                 {
                     StartLineCap = i == 0 && roundStart ? PenLineCap.Round : PenLineCap.Flat,
                     EndLineCap = PenLineCap.Flat,
                 };
+                pen.Freeze();
+                pens[i] = pen;
+            }
+            return pens;
+        }
+
+        void DrawFaded(DrawingContext target, double upTo, Pen?[] pens)
+        {
+            int n = pens.Length;
+            for (int i = 0; i < n; i++)
+            {
+                if (pens[i] is not { } pen) continue;
                 var g = new StreamGeometry();
                 using (var ctx = g.Open())
                 {
@@ -91,18 +109,41 @@ public sealed class RingArc : FrameworkElement
                     ctx.ArcTo(At(upTo * (i + 1) / n), new Size(r, r), 0, false, SweepDirection.Clockwise, true, false);
                 }
                 g.Freeze();
-                dc.DrawGeometry(null, pen, g);
+                target.DrawGeometry(null, pen, g);
             }
         }
 
-        if (Track is SolidColorBrush track) Faded(track.Color, 1, TrackAlpha, false);
+        if (Track is SolidColorBrush track)
+        {
+            var key = (track.Color, ActualWidth, ActualHeight);
+            if (_trackDrawing is null || _trackKey != key)
+            {
+                var dg = new DrawingGroup();
+                using (var tdc = dg.Open()) DrawFaded(tdc, 1, BuildPens(track.Color, 60, TrackAlpha, false));
+                dg.Freeze();
+                _trackDrawing = dg;
+                _trackKey = key;
+            }
+            dc.DrawDrawing(_trackDrawing);
+        }
 
         if (shown > 0.001)
         {
-            if (Stroke is SolidColorBrush solid) Faded(solid.Color, shown, ArcAlpha, RoundCap);
+            if (Stroke is SolidColorBrush solid)
+            {
+                int n = Math.Max(2, (int)Math.Ceiling(shown * 60));
+                var key = (solid.Color, n, RoundCap);
+                if (_arcPens is null || _arcPenKey != key)
+                {
+                    _arcPens = BuildPens(solid.Color, n, ArcAlpha, RoundCap);
+                    _arcPenKey = key;
+                }
+                DrawFaded(dc, shown, _arcPens);
+            }
             else
             {
                 var pen = new Pen(Stroke, 3) { StartLineCap = RoundCap ? PenLineCap.Round : PenLineCap.Flat, EndLineCap = RoundCap ? PenLineCap.Round : PenLineCap.Flat };
+                pen.Freeze();
                 var g = new StreamGeometry();
                 using (var ctx = g.Open())
                 {
@@ -118,9 +159,9 @@ public sealed class RingArc : FrameworkElement
         {
             var spark = (Brush)(TryFindResource("Brand.Dot") ?? Brushes.Gold);
             var tip = At(shown);
-            var glow = spark.Clone();
-            glow.Opacity = 0.35;
-            dc.DrawEllipse(glow, null, tip, 4.5, 4.5);
+            dc.PushOpacity(0.35);
+            dc.DrawEllipse(spark, null, tip, 4.5, 4.5);
+            dc.Pop();
             dc.DrawEllipse(spark, null, tip, 2.6, 2.6);
         }
     }

@@ -27,6 +27,14 @@ public sealed class Settings
     [JsonPropertyName("askAllowedVids")]
     public List<string> AskAllowedVids { get; set; } = new();
 
+    /// <summary>Nomes que a pessoa deu, pela chave do aparelho (MyDevices). So neste PC, nunca enviado.</summary>
+    [JsonPropertyName("deviceNames")]
+    public Dictionary<string, string> DeviceNames { get; set; } = new();
+
+    /// <summary>Respostas a "e' o mesmo aparelho nas duas conexoes?" (MyDevices). So neste PC, nunca enviado.</summary>
+    [JsonPropertyName("deviceLinks")]
+    public List<DeviceLink> DeviceLinks { get; set; } = new();
+
     [JsonPropertyName("showUnsupported")]
     public bool ShowUnsupported { get; set; } = true;
 
@@ -112,15 +120,13 @@ public sealed class Settings
     [JsonPropertyName("onboardingDone")]
     public bool OnboardingDone { get; set; }
 
-    private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
-
     public static Settings Load()
     {
         try
         {
             if (File.Exists(AppPaths.SettingsFile))
             {
-                var s = JsonSerializer.Deserialize<Settings>(File.ReadAllText(AppPaths.SettingsFile));
+                var s = JsonSerializer.Deserialize(File.ReadAllText(AppPaths.SettingsFile), CoreJsonContext.Default.Settings);
                 if (s is not null)
                 {
                     s.LowBatteryThreshold = Math.Clamp(s.LowBatteryThreshold, 1, 99);
@@ -129,6 +135,8 @@ public sealed class Settings
                     s.WidgetHandleColor = HandleColor(s.WidgetHandleColor);
                     s.ThemeMode = s.ThemeMode is "light" or "dark" ? s.ThemeMode : "auto";
                     s.AccentColor = Accent(s.AccentColor);
+                    s.DeviceNames ??= new(); // "null" escrito a mao
+                    s.DeviceLinks ??= new();
                     s.ChristmasTheme = s.ChristmasTheme is "pisca" or "off" ? s.ChristmasTheme : "noite";
                     return s;
                 }
@@ -152,7 +160,7 @@ public sealed class Settings
         try
         {
             AppPaths.EnsureDir();
-            AppPaths.WriteAtomic(AppPaths.SettingsFile, JsonSerializer.Serialize(this, Options));
+            AppPaths.WriteAtomic(AppPaths.SettingsFile, JsonSerializer.Serialize(this, CoreJsonContext.Default.Settings));
         }
         catch (Exception ex) { Log.Error("Settings.Save", ex); }
     }

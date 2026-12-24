@@ -56,6 +56,8 @@ public sealed class DualSenseProvider : IBatteryProvider
 
     public string LogicalKey(ushort vid, ushort pid) => "dualsense:ps5";
 
+    public bool EachPad => true;
+
     public string DisplayName(ReadContext ctx) => "DualSense (PS5)";
 
     public BatteryReading Read(ReadContext ctx) =>
@@ -90,9 +92,6 @@ public sealed class DualSenseProvider : IBatteryProvider
 
             var status = parse(report)!.Value;
 
-            // Dois controles no mesmo VID:PID colapsam numa linha so; melhor
-            // dizer qual foi lido do que deixar o numero pairando sem dono.
-            string? extra = pads.Count > 1 ? L.T($"{pads.Count} controles; mostrando o primeiro", $"{pads.Count} controllers; showing the first") : null;
             string? charge = status.State switch
             {
                 ChargeState.Charging => L.T("carregando", "charging"),
@@ -100,7 +99,7 @@ public sealed class DualSenseProvider : IBatteryProvider
                 _ => null,
             };
 
-            return BatteryReading.Percentage(status.Percent, extra, chargeText: charge);
+            return BatteryReading.Percentage(status.Percent, chargeText: charge);
         }
         catch (Exception ex)
         {
@@ -165,6 +164,8 @@ public sealed class DualShock4Provider : IBatteryProvider
     public IReadOnlyList<(ushort Vid, ushort Pid)> SupportedIds { get; } = Pids.Select(p => (Vid, p)).ToArray();
 
     public string LogicalKey(ushort vid, ushort pid) => "dualshock4:ps4";
+
+    public bool EachPad => true;
 
     public string DisplayName(ReadContext ctx) => "DualShock 4 (PS4)";
 

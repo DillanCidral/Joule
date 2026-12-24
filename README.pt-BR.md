@@ -83,7 +83,9 @@ Baixe o `JouleApp-win-Setup.exe` pelo botão acima ou na
 | Controles Xbox | adaptador e cabo | ✅ conferido |
 | 8BitDo Ultimate 2C | cabo | ✅ conferido |
 | Switch Pro Controller | Bluetooth (com a Steam ou programa parecido aberto) | ✅ conferido |
-| GameSir Cyclone 2 | USB, modo XInput | 🧪 ainda não testado |
+| GameSir Cyclone 2 | USB, modo XInput | ✅ conferido |
+| ASUS ROG Keris Wireless AimPoint | ROG Omni Receiver | 🧪 ainda não testado |
+| SteelSeries Arctis Nova Pro Omni | GameHub (USB) | 🧪 ainda não testado |
 | GravaStar Mercury K98 Pro | 8K Wireless Receiver | ✅ conferido |
 | Qualquer aparelho Bluetooth cuja bateria o Windows já mostre em *Configurações > Bluetooth* | Bluetooth | ✅ conferido |
 | Mouses Logitech no LIGHTSPEED (PRO X 2 e outros) e no Unifying (MX Master 2S), SteelSeries Arctis 1 e Arctis 7, VXE R1 Pro Max, VGN IO Aurora, AULA AU75, Razer Basilisk V3 Pro 35K, SteelSeries Arctis Nova 7 Gen 2, Lamzu Maya X, Dark Project Novus, HyperX Cloud Alpha 2 Wireless, HyperX Cloud Alpha Wireless, AULA F75 (dongle), Pulsar TenZ, SteelSeries Arctis Nova 3P/3X, Logitech G733, Keychron G5 | dongle | ✅ confirmado por usuários |
@@ -138,7 +140,7 @@ Detalhes: [SECURITY.pt-BR.md](SECURITY.pt-BR.md).
 <details>
 <summary><strong>Compilar</strong></summary>
 
-Você precisa de Windows e do [SDK do .NET 8](https://dotnet.microsoft.com/download/dotnet/8.0).
+Você precisa de Windows e do [SDK do .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```bash
 dotnet build src/BatteryTray -c Debug
@@ -155,6 +157,9 @@ O `--demo` mostra aparelhos de exemplo sem tocar em hardware nenhum. Mais em
 </details>
 
 ## Obrigado
+
+A versão 0.2.6 traz código, capturas e traduções de [@ashvintam](https://github.com/ashvintam) (Arctis Nova Pro Omni), [@kutsaltotem](https://github.com/kutsaltotem) (ROG Keris),
+[@StateDusk](https://github.com/StateDusk) (GameSir Cyclone 2, confirmado), [@CHIKAFUSAA](https://github.com/CHIKAFUSAA) (capturas do Logitech G535) e [@max20211410](https://github.com/max20211410) (espanhol atualizado).
 
 A versão 0.2.5 traz código, capturas e tradução de [@givlsy-cleon](https://github.com/givlsy-cleon) (GravaStar Mercury K98 Pro), [@mal0andre](https://github.com/mal0andre) (HyperX Cloud Alpha Wireless),
 [@StateDusk](https://github.com/StateDusk) (capturas do GameSir Cyclone 2) e [@max20211410](https://github.com/max20211410) (espanhol atualizado), e o tema claro

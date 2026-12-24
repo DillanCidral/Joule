@@ -8,7 +8,7 @@ The most useful contribution is a device: either a capture from
 
 ## Build and test
 
-You need Windows and the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+You need Windows and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 Run from the repository root.
 
 ```bash

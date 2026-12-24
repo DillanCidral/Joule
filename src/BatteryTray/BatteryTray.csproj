@@ -2,12 +2,11 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <!-- 10.0.19041: Windows.UI.Composition (HostBackdropBrush) para o desfoque; ver Ui/BlurUnderlay.cs. -->
-    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
-    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
-    <!-- WPF desenha o painel e o widget; do WinForms so sobra o NotifyIcon da bandeja. -->
+    <!-- Windows.UI.Composition (desfoque) via COM/WinRT direto em Ui/BlurUnderlay.cs: sem Windows SDK nem WinRT.Runtime (-24 MB). -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- WPF desenha o painel, o widget e o menu da bandeja; icone da bandeja direto via Shell_NotifyIconW (sem WinForms, -23 MB). -->
     <UseWPF>true</UseWPF>
-    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
@@ -23,9 +22,9 @@
     <SelfContained>true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
-    <!-- Sem compressao: comprimido, o .NET descomprime WPF+WinForms na memoria do
-         processo (medido: 192 MB privados contra ~106 MB). O app fica o dia todo
-         na bandeja; disco se paga uma vez. -->
+    <!-- Sem compressao: comprimido, o .NET descomprime WPF na memoria do
+         processo (medido no .NET 8 com WPF+WinForms: 192 MB privados contra ~106 MB).
+         O app fica o dia todo na bandeja; disco se paga uma vez. -->
     <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
     <PublishTrimmed>false</PublishTrimmed>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
@@ -52,9 +51,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- WPF e WinForms tem Application, Color, Brush...: cada arquivo importa o seu. -->
-    <Using Remove="System.Windows.Forms" />
-    <Using Remove="System.Drawing" />
     <!-- O WPF tira System.IO (Path conflita com Shapes.Path); o nucleo precisa dele. -->
     <Using Include="System.IO" />
     <!-- Geist (OFL) so no nome "Joule" do cabecalho; vai dentro do exe. -->

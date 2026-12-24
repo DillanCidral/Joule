@@ -51,8 +51,8 @@ public sealed class BatteryReading
             ? NoData(L.T($"nível fora da faixa ({percent})", $"level out of range ({percent})"))
             : new() { Status = ReadingStatus.Ok, Percent = percent, Detail = detail, ObservedUtc = observedUtc, ChargeText = chargeText };
 
-    public static BatteryReading Coarse(string level, string? detail = null) =>
-        new() { Status = ReadingStatus.Ok, Level = level, Detail = detail };
+    public static BatteryReading Coarse(string level, string? detail = null, string? chargeText = null) =>
+        new() { Status = ReadingStatus.Ok, Level = level, Detail = detail, ChargeText = chargeText };
 
     public static BatteryReading Charging(string? detail = null) =>
         new() { Status = ReadingStatus.Charging, Detail = detail };
@@ -107,6 +107,9 @@ public interface IBatteryProvider
     /// </summary>
     string LogicalKey(ushort vid, ushort pid);
 
+    /// <summary>Controle: dois iguais ligados sao duas linhas, cada um lido na sua colecao (2026-12-18).</summary>
+    bool EachPad => false;
+
     /// <summary>Nome amigavel para a UI.</summary>
     string DisplayName(ReadContext ctx);
 
@@ -139,10 +142,12 @@ public enum DeviceKind
 }
 
 /// <summary>Um dispositivo mostrado na UI, com o resultado da ultima tentativa.</summary>
-public sealed class DeviceEntry
+public sealed record DeviceEntry
 {
     public required string Key { get; init; }
     public required string DisplayName { get; init; }
+    /// <summary>O nome de fabrica, quando a pessoa deu outro (MyDevices.Apply).</summary>
+    public string? OriginalName { get; init; }
     public string HardwareId { get; init; } = "";
     public string ProviderName { get; init; } = "";
     public required BatteryReading Reading { get; set; }

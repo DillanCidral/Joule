@@ -574,5 +574,25 @@ public static class TraditionalChinese
 
         // New texts, still in English. Translate the right-hand side and delete "// TODO".
         ["Keyboards on the 8K receiver (GravaStar)"] = "Keyboards on the 8K receiver (GravaStar)", // TODO
+
+        // New texts, still in English. Translate the right-hand side and delete "// TODO".
+        ["Devices on two connections"] = "Devices on two connections", // TODO
+        ["Dongle and Bluetooth on separate rows"] = "Dongle and Bluetooth on separate rows", // TODO
+        ["Dongle and Bluetooth on the same row"] = "Dongle and Bluetooth on the same row", // TODO
+        ["Edit names"] = "Edit names", // TODO
+        ["Is it the same controller on both connections?"] = "Is it the same controller on both connections?", // TODO
+        ["Is it the same headset on both connections?"] = "Is it the same headset on both connections?", // TODO
+        ["Is it the same keyboard on both connections?"] = "Is it the same keyboard on both connections?", // TODO
+        ["Is it the same mouse on both connections?"] = "Is it the same mouse on both connections?", // TODO
+        ["Join"] = "Join", // TODO
+        ["Leave blank for the original name"] = "Leave blank for the original name", // TODO
+        ["Separate"] = "Separate", // TODO
+        ["Show less"] = "Show less", // TODO
+        ["Show more"] = "Show more", // TODO
+        ["They’re different"] = "They’re different", // TODO
+
+        // New texts, still in English. Translate the right-hand side and delete "// TODO".
+        ["Save name"] = "Save name", // TODO
+        ["Saved"] = "Saved", // TODO
     };
 }

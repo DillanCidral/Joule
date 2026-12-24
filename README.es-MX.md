@@ -9,7 +9,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-FFC21F?labelColor=1D1B18" alt="Licencia: AGPL-3.0"></a>
 </p>
 
-<p align="center"><img src="docs/images/bandeira-mx.png" alt="" height="14"> <strong>Español</strong> · <a href="README.md"><img src="docs/images/bandeira-us.png" alt="" height="14"> English</a> · <a href="README.pt-BR.md"><img src="docs/images/bandeira-br.png" alt="" height="14"> Português</a> · <a href="README.fr.md"><img src="docs/images/bandeira-fr.png" alt="" height="14"> Français</a> · <a href="README.ru.md"><img src="docs/images/bandeira-ru.png" alt="" height="14"> Русский</a> · <a href="README.zh-TW.md"><img src="docs/images/bandeira-tw.png" alt="" height="14"> 繁體中文</a> · <a href="README.tr.md">Türkçe</a></p>
+<p align="center"><a href="README.md"><img src="docs/images/bandeira-us.png" alt="" height="14"> English</a> · <a href="README.pt-BR.md"><img src="docs/images/bandeira-br.png" alt="" height="14"> Português</a> · <a href="README.fr.md"><img src="docs/images/bandeira-fr.png" alt="" height="14"> Français</a> · <a href="README.ru.md"><img src="docs/images/bandeira-ru.png" alt="" height="14"> Русский</a> · <a href="README.zh-TW.md"><img src="docs/images/bandeira-tw.png" alt="" height="14"> 繁體中文</a> · <strong><img src="docs/images/bandeira-mx.png" alt="" height="14"> Español</strong> · <a href="README.tr.md">Türkçe</a></p>
 
 > [!WARNING]
 > **Avisos del antivirus.** Desde el 20 de noviembre de 2026, Windows Defender
@@ -72,7 +72,9 @@ Descarga `JouleApp-win-Setup.exe` con el botón de arriba o desde la
 | Controles Xbox | adaptador y cable | ✅ probado |
 | 8BitDo Ultimate 2C | cable | ✅ probado |
 | Switch Pro Controller | Bluetooth (con Steam u otro programa similar abierto) | ✅ probado |
-| GameSir Cyclone 2 | USB, modo XInput | 🧪 aún no probado |
+| GameSir Cyclone 2 | USB, modo XInput | ✅ probado |
+| ASUS ROG Keris Wireless AimPoint | ROG Omni Receiver | 🧪 aún no probado |
+| SteelSeries Arctis Nova Pro Omni | GameHub (USB) | 🧪 aún no probado |
 | GravaStar Mercury K98 Pro | 8K Wireless Receiver | ✅ probado |
 | Cualquier dispositivo Bluetooth cuya batería ya muestre Windows en *Configuración > Bluetooth* | Bluetooth | ✅ probado |
 | Ratones Logitech con LIGHTSPEED (PRO X 2 y otros) y Unifying (MX Master 2S), SteelSeries Arctis 1 y Arctis 7, VXE R1 Pro Max, VGN IO Aurora, AULA AU75, Razer Basilisk V3 Pro 35K, SteelSeries Arctis Nova 7 Gen 2, Lamzu Maya X, Dark Project Novus, HyperX Cloud Alpha 2 Wireless, HyperX Cloud Alpha Wireless, AULA F75 (dongle), Pulsar TenZ, SteelSeries Arctis Nova 3P/3X, Logitech G733, Keychron G5 | dongle | ✅ confirmado por usuarios |
@@ -105,7 +107,7 @@ Detalles: [SECURITY.md](SECURITY.md). Firma de código: [CODE-SIGNING.md](CODE-S
 <details>
 <summary><strong>Compilar desde el código fuente</strong></summary>
 
-Necesitas Windows y el [SDK de .NET 8](https://dotnet.microsoft.com/download/dotnet/8.0).
+Necesitas Windows y el [SDK de .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```bash
 dotnet build src/BatteryTray -c Debug
@@ -120,6 +122,8 @@ dotnet run --project src/BatteryTray -- --demo
 </details>
 
 ## Agradecimientos
+
+La versión 0.2.6 incluye código, capturas y traducciones de [@ashvintam](https://github.com/ashvintam) (Arctis Nova Pro Omni), [@kutsaltotem](https://github.com/kutsaltotem) (ROG Keris), [@StateDusk](https://github.com/StateDusk) (GameSir Cyclone 2, confirmado), [@CHIKAFUSAA](https://github.com/CHIKAFUSAA) (capturas del Logitech G535) y [@max20211410](https://github.com/max20211410) (español actualizado).
 
 La versión 0.2.5 incluye código, capturas y traducciones de [@givlsy-cleon](https://github.com/givlsy-cleon) (GravaStar Mercury K98 Pro), [@mal0andre](https://github.com/mal0andre) (HyperX Cloud Alpha Wireless), [@StateDusk](https://github.com/StateDusk) (capturas del GameSir Cyclone 2) y [@max20211410](https://github.com/max20211410) (español actualizado), y el tema claro y oscuro configurable salió de una idea de [@kaan_afk_](https://www.instagram.com/kaan_afk_/) en Instagram.
 

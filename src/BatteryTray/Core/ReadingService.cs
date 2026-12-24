@@ -143,6 +143,13 @@ public sealed class ReadingService : IDisposable
                 try
                 {
                     string key = provider.LogicalKey(first.Vid, first.Pid);
+                    if (provider.EachPad)
+                    {
+                        // Com um no cabo, o Bluetooth que chega pode ser ele mesmo (CableEcho): sem "Lendo..." para nao anunciar dois.
+                        if (fresh.FirstOrDefault(c => IsPad(c) && _registry.Resolve(c.Vid, c.Pid) == provider
+                            && (!IsBluetooth(c) || !all.Any(o => IsPad(o) && !IsBluetooth(o) && _registry.Resolve(o.Vid, o.Pid) == provider))) is not { } pad) continue;
+                        key += "#" + PadId(pad);
+                    }
                     string name = _cache.Get(key)?.DisplayName is { Length: > 0 } dn ? dn
                         : Known.Name(first.Vid, first.Pid) ?? Pick(fresh.Select(c => c.Product)) ?? "Aparelho";
                     plan.Add(new Arriving(key, name, Known.Kind(first.Vid, first.Pid)));
@@ -156,11 +163,14 @@ public sealed class ReadingService : IDisposable
             {
                 var claimed = all.Where(c => _registry.Resolve(c.Vid, c.Pid) == provider).ToList();
                 _lastClaims[provider] = claimed;
-                var entry = ReadHid(provider, claimed, all);
-                if (entry is null) continue;
-                replaced[entry.Key] = entry;
-                Log.Write($"  {entry.DisplayName}: {Describe(entry.Reading)}");
+                foreach (var entry in ReadAll(provider, claimed, all))
+                {
+                    replaced[entry.Key] = entry;
+                    Log.Write($"  {entry.DisplayName}: {Describe(entry.Reading)}");
+                }
             }
+            // Os controles do provider foram todos relidos: a linha que sobrou de antes e' do que saiu ou do que foi para o cabo.
+            var padProviders = providers.Where(p => p.EachPad).Select(p => p.Name).ToHashSet();
             // So os VID:PID que entraram: os aparelhos da mesma marca que ja estavam ligados nao sao perguntados de novo.
             // O XInput ve tudo (a regra do 8BitDo no cabo olha o dongle ocioso) e so pergunta a API do Windows.
             // shortcut: Razer com cabo E dongle do mesmo modelo le pelo que entrou (o cabo perde a preferencia ate o proximo Atualizar); raro, so mexer se um testador reclamar.
@@ -187,13 +197,13 @@ public sealed class ReadingService : IDisposable
             _lastCollections = all;
             _cache.Save();
 
-            var devices = previous.Devices.Where(d => !replaced.ContainsKey(d.Key)).Concat(replaced.Values).ToList();
+            var devices = previous.Devices.Where(d => !replaced.ContainsKey(d.Key) && !padProviders.Contains(d.ProviderName)).Concat(replaced.Values).ToList();
             devices.Sort(CompareForDisplay);
             // Conectou de verdade: linha nova, que estava desligada ou que mudou de estado (o controle foi para o cabo).
             // O XInput relido sem mudanca nao conta, senao plugar um mouse anunciaria o controle de novo.
             var before = previous.Devices.GroupBy(d => d.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
             var arrivedKeys = replaced.Values.Where(e => e.IsConnected && (!before.TryGetValue(e.Key, out var o) || !o.IsConnected
-                || o.Reading.Status != e.Reading.Status || o.Origin != e.Origin)).Select(e => e.Key).ToList();
+                || (!padProviders.Contains(e.ProviderName) && (o.Reading.Status != e.Reading.Status || o.Origin != e.Origin)))).Select(e => e.Key).ToList();
             return new RefreshResult { Devices = devices, WhenUtc = previous.WhenUtc, FatalError = previous.FatalError, Arrived = arrivedKeys }; // so o que entrou foi lido: o relogio de 1 h do painel segue o da leitura completa (achado 4)
         }
         catch (Exception ex)
@@ -228,7 +238,8 @@ public sealed class ReadingService : IDisposable
 
             var present = _lastCollections.Select(c => c.HardwareId).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var lost = removed.Select(c => c.HardwareId).Where(id => !present.Contains(id)).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            if (lost.Count == 0) return null;
+            var lostPads = removed.Where(IsPad).Select(c => "#" + PadId(c)).ToList();
+            if (lost.Count == 0 && lostPads.Count == 0) return null;
 
             // Same device, still reachable by its dongle: the row stays, but what the cable said is over.
             var cableLeft = _lastClaims.Where(c => c.Key is ICableAndDongleProvider cable
@@ -245,7 +256,10 @@ public sealed class ReadingService : IDisposable
                         Reading = BatteryReading.NoData(), Kind = d.Kind, Origin = "Dongle", Cache = _cache.Get(d.Key), IsConnected = true,
                     };
                 var mine = d.HardwareId.Split(", ", StringSplitOptions.RemoveEmptyEntries);
-                if (!mine.Any(lost.Contains) || mine.Any(present.Contains)) return d;
+                // Dois controles iguais: sai so o que foi desligado. Se o que ficou nao tem linha, e' o mesmo por Bluetooth (CableEcho): a linha fica.
+                bool padGone = lostPads.Any(id => d.Key.EndsWith(id, StringComparison.Ordinal))
+                    && _lastCollections.Where(c => IsPad(c) && mine.Contains(c.HardwareId)).All(c => previous.Devices.Any(o => o.Key.EndsWith("#" + PadId(c), StringComparison.Ordinal)));
+                if (!padGone && (!mine.Any(lost.Contains) || mine.Any(present.Contains))) return d;
                 Log.Write($"Desconectou: {d.DisplayName}.");
                 return new DeviceEntry
                 {
@@ -356,11 +370,12 @@ public sealed class ReadingService : IDisposable
         // 2) Providers HID: uma leitura por dispositivo logico.
         foreach (var (provider, claimed) in claimedByProvider)
         {
-            var entry = ReadHid(provider, claimed, collections);
-            if (entry is null) continue;
-            seenKeys.Add(entry.Key);
-            entries.Add(entry);
-            Log.Write($"  {entry.DisplayName}: {Describe(entry.Reading)}");
+            foreach (var entry in ReadAll(provider, claimed, collections))
+            {
+                seenKeys.Add(entry.Key);
+                entries.Add(entry);
+                Log.Write($"  {entry.DisplayName}: {Describe(entry.Reading)}");
+            }
         }
         _lastCollections = collections;
         _lastClaims = claimedByProvider;
@@ -430,7 +445,62 @@ public sealed class ReadingService : IDisposable
         };
     }
 
-    private DeviceEntry? ReadHid(IBatteryProvider provider, List<HidCollection> claimed, List<HidCollection> collections)
+    /// <summary>Uma entrada por provider; nos controles (EachPad), uma por controle ligado.</summary>
+    internal List<DeviceEntry> ReadAll(IBatteryProvider provider, List<HidCollection> claimed, List<HidCollection> collections)
+    {
+        var pads = provider.EachPad ? claimed.Where(IsPad).ToList() : new();
+        if (pads.Count == 0) return ReadHid(provider, claimed, collections) is { } one ? new() { one } : new();
+
+        // Um handle por controle, aberto uma vez, todos ao mesmo tempo: a espera de 2 s de cada um nao se soma.
+        var read = Task.WhenAll(pads.Select(p => Task.Run(() => ReadHid(provider, new() { p }, new() { p }, "#" + PadId(p))))).Result;
+        return NumberPads(WithoutCableEcho(read.OfType<DeviceEntry>().ToList()), _padNumbers);
+    }
+
+    internal static bool IsPad(HidCollection c) =>
+        c.UsagePage == Providers.DualSenseProvider.GamepadUsagePage && c.Usage == Providers.DualSenseProvider.GamepadUsage;
+
+    /// <summary>O que separa dois controles iguais: a instancia no caminho do Windows (a porta USB, ou o pareamento no Bluetooth).</summary>
+    internal static string PadId(HidCollection c) => (c.Path.Split('#') is { Length: > 2 } parts ? parts[2] : c.Path).ToLowerInvariant();
+
+    /// <summary>Servico HID do Bluetooth no caminho: 1124 no classico, 1812 no LE.</summary>
+    private static bool IsBluetooth(HidCollection c) =>
+        c.Path.Contains("{00001124-", StringComparison.OrdinalIgnoreCase) || c.Path.Contains("{00001812-", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Controle pareado e ligado no cabo aparece nas duas conexoes, e nada lido sem perguntar diz que e' o mesmo.
+    /// Com um no cabo, a linha do Bluetooth so entra se provar que e' outro: descarregando, com os do cabo todos carregando.
+    /// shortcut: o segundo controle carregando numa tomada fica sem linha; separar pelo endereco exigiria perguntar ao aparelho.
+    /// </summary>
+    internal static List<DeviceEntry> WithoutCableEcho(List<DeviceEntry> pads)
+    {
+        var cable = pads.Where(p => p.Origin != "Bluetooth").ToList();
+        if (cable.Count == 0) return pads;
+        bool charging = cable.All(p => p.Reading is { Status: ReadingStatus.Ok, ChargeText: not null });
+        return pads.Where(p => p.Origin != "Bluetooth" || (charging && p.Reading is { Status: ReadingStatus.Ok, ChargeText: null })).ToList();
+    }
+
+    /// <summary>Chave do controle -> numero, guardado enquanto ele esta ligado.</summary>
+    private readonly Dictionary<string, int> _padNumbers = new(StringComparer.Ordinal);
+
+    /// <summary>Dois ou mais iguais: "DualSense 1 (PS5)", "DualSense 2 (PS5)". Quem sai devolve o numero; um so fica sem numero.</summary>
+    internal static List<DeviceEntry> NumberPads(List<DeviceEntry> pads, Dictionary<string, int> numbers)
+    {
+        if (pads.Count == 0) return pads;
+        string family = pads[0].Key.Split('#')[0] + "#";
+        foreach (var gone in numbers.Keys.Where(k => k.StartsWith(family, StringComparison.Ordinal) && pads.All(p => p.Key != k)).ToList()) numbers.Remove(gone);
+        foreach (var p in pads.OrderBy(p => p.Key, StringComparer.Ordinal).Where(p => !numbers.ContainsKey(p.Key)).ToList())
+            numbers[p.Key] = Enumerable.Range(1, pads.Count).First(n => !numbers.Any(x => x.Key.StartsWith(family, StringComparison.Ordinal) && x.Value == n));
+        return pads.Count == 1 ? pads : pads.Select(p => p with { DisplayName = Numbered(p.DisplayName, numbers[p.Key]) }).ToList();
+    }
+
+    private static string Numbered(string name, int n)
+    {
+        int at = name.IndexOf(" (", StringComparison.Ordinal);
+        if (at < 0) at = name.Length;
+        return $"{name[..at]} {(char.IsDigit(name[at - 1]) ? "#" : "")}{n}{name[at..]}"; // "DualShock 4 #2 (PS4)"
+    }
+
+    private DeviceEntry? ReadHid(IBatteryProvider provider, List<HidCollection> claimed, List<HidCollection> collections, string pad = "")
     {
         var ctx = new ReadContext { AllCollections = collections, Claimed = claimed, Settings = _settings };
 
@@ -438,7 +508,7 @@ public sealed class ReadingService : IDisposable
         string hardwareId = string.Join(", ", claimed.Select(c => c.HardwareId).Distinct());
         try
         {
-            key = provider.LogicalKey(claimed[0].Vid, claimed[0].Pid);
+            key = provider.LogicalKey(claimed[0].Vid, claimed[0].Pid) + pad;
         }
         catch (Exception ex)
         {
@@ -478,8 +548,9 @@ public sealed class ReadingService : IDisposable
             Cache = _cache.Get(key),
             IsConnected = true,
             Kind = Known.Kind(first.Vid, first.Pid),
-            Origin = reading.Status == ReadingStatus.Charging
-                || (provider is ICableAndDongleProvider cable && claimed.Any(c => cable.IsCable(c.Vid, c.Pid))) ? "Cabo" : Known.Origin(first.Vid, first.Pid),
+            Origin = pad.Length > 0 ? (IsBluetooth(first) ? "Bluetooth" : "Cabo")
+                : reading.Status == ReadingStatus.Charging
+                    || (provider is ICableAndDongleProvider cable && claimed.Any(c => cable.IsCable(c.Vid, c.Pid))) ? "Cabo" : Known.Origin(first.Vid, first.Pid),
             // Escuta aberta e relatorio recente: o valor chega sozinho. Um
             // mouse que dorme ha horas deixa de ser "ao vivo" e mostra a idade.
             IsLive = provider is IPassiveListenerProvider { IsListening: true }

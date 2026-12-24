@@ -27,7 +27,8 @@ quer dizer que cada consulta do protocolo é enviada uma vez por leitura (veja o
 | DualShock 4 (PS4) | cabo e Bluetooth, ainda não testado | escuta | Igual ao DualSense no Bluetooth |
 | Controles Xbox | adaptador, cabo | XInput | Faixa (baixa / média / cheia) pelo adaptador; "no cabo" quando plugado |
 | Switch Pro Controller (`057E:2009`) | Bluetooth; cabo ainda não testado | escuta | Faixa (vazia / baixa / média / cheia) e carregando. Como o DualSense no Bluetooth, só informa a bateria depois que um programa como a Steam liga o relatório completo; o Joule só lê o que ele já manda |
-| GameSir Cyclone 2 (`3537:100B`, modo XInput) | USB, ainda não testado | pergunta | Uma pergunta de bateria por leitura no canal da GameSir (`0F F2`, a mesma que o GameSir Connect manda para mostrar a bateria), conferida contra os 58% e 48% dele em duas capturas. O lado XInput dos jogos fica intocado |
+| GameSir Cyclone 2 (`3537:100B`, modo XInput) | USB | pergunta | Uma pergunta de bateria por leitura no canal da GameSir (`0F F2`, a mesma que o GameSir Connect manda para mostrar a bateria), conferida contra os 58% e 48% dele em duas capturas. O lado XInput dos jogos fica intocado. Confirmado no aparelho real (42%, igual ao GameSir Connect) |
+| ASUS ROG Keris Wireless AimPoint | ROG Omni Receiver `0B05:1ACE`, ainda não testado | pergunta | Uma pergunta de bateria por leitura (`03 12 07`, a mesma que o Armoury Crate manda), conferida contra os 62% e 73% dele em duas capturas. Não mostra "carregando". Feche o Armoury Crate, que usa o mesmo canal |
 | 8BitDo Ultimate 2C | cabo | XInput | Só "no cabo", sem percentual. Pelo dongle ele informa um valor falso, que o Joule descarta |
 | Qualquer aparelho Bluetooth | Bluetooth | lê o Windows | O mesmo número de *Configurações > Bluetooth*. Nada vai pelo rádio |
 | Zaopin ZPW MAX (8K) | receptor `3554:F527` | pergunta | Percentual confirmado no aparelho real |
@@ -95,7 +96,7 @@ uma captura mostrando o Joule lendo no próprio PC (novembro de 2026).
 |---|---|---|
 | Logitech | Aparelhos nos receptores Unifying, Bolt, Lightspeed e Nano; fones G533, G535, G633, G635, G733, G933, G935, G PRO, PRO X | pergunta (HID++ 2.0) |
 | Razer | 71 mouses pelo dongle e no cabo, 13 teclados sem fio, fone Nari | pergunta (relatório de feature) |
-| SteelSeries | Arctis 1, 7, 7+, Nova 3P / 5 / 7 / Pro, GameBuds; Aerox 3 / 5 / 9, Prime, Rival 3, Rival 650 | pergunta |
+| SteelSeries | Arctis 1, 7, 7+, Nova 3P / 5 / 7 / Pro / Pro Omni (`1038:2290`), GameBuds; Aerox 3 / 5 / 9, Prime, Rival 3, Rival 650 | pergunta |
 | HyperX | Cloud II Wireless, Cloud Alpha 2 Wireless, Cloud Flight; Pulsefire Dart | pergunta |
 | Corsair | 22 mouses e teclados pelo dongle Slipstream; Void, Void Wireless V2, HS80 Max, Virtuoso Max, Virtuoso XT / SE | pergunta (só leitura) |
 | Attack Shark | X6, X11, X11 SE, Delux M600 Pro no mesmo receptor do R1 | escuta |

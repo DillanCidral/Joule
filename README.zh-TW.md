@@ -70,7 +70,9 @@ Joule 是一款常駐於 Windows 11 系統匣的小型應用程式，能即時�
 | Xbox 控制器 | 無線轉接器與有線連接 | ✅ 已實測確認 |
 | 8BitDo Ultimate 2C | 有線連接 | ✅ 已實測確認 |
 | Switch Pro Controller | 藍牙（需開啟 Steam 或類似程式） | ✅ 已實測確認 |
-| GameSir Cyclone 2 | USB，XInput 模式 | 🧪 尚未實機測試 |
+| GameSir Cyclone 2 | USB，XInput 模式 | ✅ 已實測確認 |
+| ASUS ROG Keris Wireless AimPoint | ROG Omni Receiver | 🧪 尚未實機測試 |
+| SteelSeries Arctis Nova Pro Omni | GameHub (USB) | 🧪 尚未實機測試 |
 | GravaStar Mercury K98 Pro | 8K Wireless Receiver | ✅ 已實測確認 |
 | 任何已在 Windows「設定 > 藍牙與裝置」顯示電量的藍牙裝置 | 藍牙 | ✅ 已實測確認 |
 | Logitech LIGHTSPEED 滑鼠（PRO X 2 等）與 Unifying 滑鼠（MX Master 2S）、SteelSeries Arctis 1 與 Arctis 7、VXE R1 Pro Max、VGN IO Aurora、AULA AU75、Razer Basilisk V3 Pro 35K、SteelSeries Arctis Nova 7 Gen 2、Lamzu Maya X、Dark Project Novus, HyperX Cloud Alpha 2 Wireless、HyperX Cloud Alpha Wireless、AULA F75（接收器）、Pulsar TenZ、SteelSeries Arctis Nova 3P/3X、Logitech G733, Keychron G5 | 無線接收器 | ✅ 經使用者回報確認 |
@@ -103,7 +105,7 @@ Joule 是一款常駐於 Windows 11 系統匣的小型應用程式，能即時�
 <details>
 <summary><strong>從原始碼建置</strong></summary>
 
-您需要 Windows 作業系統與 [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)。
+您需要 Windows 作業系統與 [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)。
 
 ```bash
 dotnet build src/BatteryTray -c Debug
@@ -118,6 +120,8 @@ dotnet run --project src/BatteryTray -- --demo
 </details>
 
 ## 致謝
+
+0.2.6 版本包含了 [@ashvintam](https://github.com/ashvintam)（Arctis Nova Pro Omni）、[@kutsaltotem](https://github.com/kutsaltotem)（ROG Keris）、[@StateDusk](https://github.com/StateDusk)（確認 GameSir Cyclone 2）、[@CHIKAFUSAA](https://github.com/CHIKAFUSAA)（Logitech G535 的封包擷取）與 [@max20211410](https://github.com/max20211410)（西班牙文翻譯更新）的程式碼、擷取資料與翻譯。
 
 0.2.5 版本包含了 [@givlsy-cleon](https://github.com/givlsy-cleon)（GravaStar Mercury K98 Pro 支援）、[@mal0andre](https://github.com/mal0andre)（HyperX Cloud Alpha Wireless 支援）、[@StateDusk](https://github.com/StateDusk)（GameSir Cyclone 2 的封包擷取）與 [@max20211410](https://github.com/max20211410)（西班牙文翻譯更新）的程式碼、擷取資料與翻譯；淺色與深色主題設定來自 Instagram 上 [@kaan_afk_](https://www.instagram.com/kaan_afk_/) 的點子。
 

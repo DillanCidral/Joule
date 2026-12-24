@@ -26,7 +26,8 @@ each protocol query once per reading (see [SECURITY.md](../SECURITY.md)).
 | DualShock 4 (PS4) | cable and Bluetooth, not tested yet | listens | Same as the DualSense over Bluetooth |
 | Xbox controllers | adapter, cable | XInput | Coarse level (low / medium / full) on the adapter; "on cable" when wired |
 | Switch Pro Controller (`057E:2009`) | Bluetooth; cable not tested yet | listens | Coarse level (empty / low / medium / full) and charging. Like the DualSense over Bluetooth, it only reports battery after a program such as Steam switches it to full reports; Joule only reads what it already sends |
-| GameSir Cyclone 2 (`3537:100B`, XInput mode) | USB, not tested yet | asks | One battery question per reading on the GameSir channel (`0F F2`, the same one GameSir Connect sends to show the battery), checked against its 58% and 48% in two captures. The XInput side games use is not touched |
+| GameSir Cyclone 2 (`3537:100B`, XInput mode) | USB | asks | One battery question per reading on the GameSir channel (`0F F2`, the same one GameSir Connect sends to show the battery), checked against its 58% and 48% in two captures. The XInput side games use is not touched. Confirmed on hardware (42%, same as GameSir Connect) |
+| ASUS ROG Keris Wireless AimPoint | ROG Omni Receiver `0B05:1ACE`, not tested yet | asks | One battery question per reading (`03 12 07`, the same one Armoury Crate sends), checked against its 62% and 73% in two captures. Charging is not shown. Close Armoury Crate, which holds the same channel |
 | 8BitDo Ultimate 2C | cable | XInput | Only "on cable", no percentage. On the dongle it reports a false value, which Joule discards |
 | Any Bluetooth device | Bluetooth | reads Windows | The same number as *Settings > Bluetooth*. Nothing goes over the radio |
 | Zaopin ZPW MAX (8K) | `3554:F527` receiver | asks | Battery percentage confirmed on hardware |
@@ -95,7 +96,7 @@ showing Joule reading it on their own PC (November 2026).
 |---|---|---|
 | Logitech | Devices on Unifying, Bolt, Lightspeed and Nano receivers; headsets G533, G535, G633, G635, G733, G933, G935, G PRO, PRO X | asks (HID++ 2.0) |
 | Razer | 71 mice on dongle and cable, 13 wireless keyboards, Nari headset | asks (feature report) |
-| SteelSeries | Arctis 1, 7, 7+, Nova 3P / 5 / 7 / Pro, GameBuds; Aerox 3 / 5 / 9, Prime, Rival 3, Rival 650 | asks |
+| SteelSeries | Arctis 1, 7, 7+, Nova 3P / 5 / 7 / Pro / Pro Omni (`1038:2290`), GameBuds; Aerox 3 / 5 / 9, Prime, Rival 3, Rival 650 | asks |
 | HyperX | Cloud II Wireless, Cloud Alpha 2 Wireless, Cloud Flight; Pulsefire Dart | asks |
 | Corsair | 22 mice and keyboards on the Slipstream dongle; Void, Void Wireless V2, HS80 Max, Virtuoso Max, Virtuoso XT / SE | asks (read only) |
 | Attack Shark | X6, X11, X11 SE, Delux M600 Pro on the same receiver as the R1 | listens |

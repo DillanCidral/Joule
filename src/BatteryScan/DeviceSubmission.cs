@@ -113,7 +113,7 @@ public static class DeviceSubmission
             + "\n\n================================================================\n"
             + JsonMark + "\n"
             + "================================================================\n"
-            + JsonSerializer.Serialize(clean, ScanPrivacy.Json);
+            + JsonSerializer.Serialize(clean, ScanJsonContext.Indented.ScanReport);
     }
 
     private const string Rule = "================================================================";
@@ -270,13 +270,7 @@ public static class ScanPrivacy
 {
     public const string Mark = "[tirado]";
 
-    internal static readonly JsonSerializerOptions Json = new()
-    {
-        WriteIndented = true,
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-    };
+    internal static readonly JsonSerializerOptions Json = ScanJsonContext.Indented.Options;
 
     private static readonly Regex ColonAddress = new(@"(?<![0-9A-Fa-f])(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}(?![0-9A-Fa-f])", RegexOptions.Compiled);
     // 12 hex soltos: endereco Bluetooth dentro de ids (BTHLE\Dev_..., ..._a0b1c2d3e4f5). O '-' fora: ultimo bloco de GUID.
@@ -295,8 +289,8 @@ public static class ScanPrivacy
     public static ScanReport Redact(ScanReport original)
     {
         // Copia pelo JSON: o relatorio de quem chamou continua inteiro.
-        var node = JsonSerializer.SerializeToNode(original, Json)!;
-        var r = node.Deserialize<ScanReport>(Json)!;
+        var node = JsonSerializer.SerializeToNode(original, ScanJsonContext.Indented.ScanReport)!;
+        var r = node.Deserialize(ScanJsonContext.Indented.ScanReport)!;
 
         var words = new List<string>();
         void Word(string? s, int min) { if (s is { } t && t.Trim().Length >= min) words.Add(t.Trim()); }
@@ -318,9 +312,9 @@ public static class ScanPrivacy
         r.System.UserName = Mark;
         foreach (var d in r.Hid) if (d.Serial.Length > 0) d.Serial = Mark;
 
-        var clean = JsonSerializer.SerializeToNode(r, Json)!;
+        var clean = JsonSerializer.SerializeToNode(r, ScanJsonContext.Indented.ScanReport)!;
         Walk(clean, words.OrderByDescending(w => w.Length).ToList(), ownerWords);
-        return clean.Deserialize<ScanReport>(Json)!;
+        return clean.Deserialize(ScanJsonContext.Indented.ScanReport)!;
     }
 
     /// <summary>
@@ -330,7 +324,7 @@ public static class ScanPrivacy
     public static List<string> Leaks(string text, ScanReport r)
     {
         // Os valores do JSON sem o escape das barras: "C:\\Users\\x" escapado escaparia da regex.
-        text += "\n" + string.Join("\n", Strings(JsonSerializer.SerializeToNode(r, Json)));
+        text += "\n" + string.Join("\n", Strings(JsonSerializer.SerializeToNode(r, ScanJsonContext.Indented.ScanReport)));
         var found = new List<string>();
         if (r.System.MachineName is { Length: > 0 } m && m != Mark) found.Add("nome do PC no campo machineName");
         if (r.System.UserName is { Length: > 0 } u && u != Mark) found.Add("nome de usuario no campo userName");

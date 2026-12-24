@@ -1,6 +1,6 @@
+using System.Windows.Controls;
 using System.Windows.Threading;
 using BatteryTray.Core;
-using Forms = System.Windows.Forms;
 
 namespace BatteryTray.Ui;
 
@@ -12,20 +12,20 @@ namespace BatteryTray.Ui;
 /// item Atualizar do menu. Nao existe timer de verificacao periodica, e o
 /// alerta de bateria baixa e' avaliado apenas no fim de uma leitura.
 ///
-/// O icone continua sendo o NotifyIcon do WinForms: o WPF nao tem um, e este
-/// roda bem no laco de mensagens do WPF.
+/// O icone e' direto pelo Shell_NotifyIconW (Ui/TrayIcon.cs), sem WinForms.
 /// </summary>
 public sealed class TrayController : IDisposable
 {
     private readonly Settings _settings;
     private readonly ReadingService _service;
-    private readonly Forms.NotifyIcon _tray;
+    private readonly TrayIcon _tray;
     private PanelWindow _panel;
     private readonly WidgetWindow _widget;
     private readonly HashSet<string> _alerted = new(StringComparer.OrdinalIgnoreCase);
+    private int _alertedThreshold;
     private readonly Dispatcher _ui;
 
-    private System.Drawing.Icon? _currentIcon;
+    private IntPtr _currentIcon;
 
     /// <summary>
     /// Releitura do Bluetooth. Nao e' polling de dispositivo: le o percentual
@@ -33,7 +33,11 @@ public sealed class TrayController : IDisposable
     /// radio. Aprovado pelo dono em 2026-10-11; o HID segue sob demanda.
     /// </summary>
     private readonly DispatcherTimer _bluetoothTimer = new() { Interval = TimeSpan.FromSeconds(60) };
+    /// <summary>A leitura como veio: base das leituras seguintes e do "Enviar um aparelho".</summary>
     private RefreshResult? _last;
+
+    /// <summary>A mesma leitura com os nomes e os pares da pessoa (MyDevices): tudo o que aparece na tela sai daqui.</summary>
+    private RefreshResult? _shown;
 
     /// <summary>Nao nulo em --demo: os dados do design no lugar da leitura de verdade.</summary>
     private readonly string? _demo;
@@ -49,7 +53,7 @@ public sealed class TrayController : IDisposable
     // So o Joule Teste procura de tempos em tempos (pasta deste PC, sem internet); o main procura so ao iniciar (2026-12-01, pedido do Dillan).
     private readonly DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromMinutes(5) };
     private Velopack.UpdateInfo? _pendingUpdate;
-    private Forms.ToolStripMenuItem? _updateItem;
+    private MenuItem? _updateItem;
     private bool _checkingUpdate;
     private bool _balloonIsUpdate;
 
@@ -81,6 +85,7 @@ public sealed class TrayController : IDisposable
     public TrayController(Settings settings, ReadingService service, bool startedByWindows, string? demo = null)
     {
         _settings = settings;
+        _alertedThreshold = settings.LowBatteryThreshold;
         _demo = demo;
         _service = service;
         _ui = Dispatcher.CurrentDispatcher;
@@ -99,18 +104,15 @@ public sealed class TrayController : IDisposable
         if (_demo?.Contains("widget") == true) _widget.PinExpanded();
 
         _currentIcon = TrayIconFactory.Create(null, _settings.LowBatteryThreshold);
-        _tray = new Forms.NotifyIcon
+        _tray = new TrayIcon
         {
             Icon = _currentIcon,
             Text = AppInfo.Name,
+            Menu = BuildMenu(),
             Visible = true,
-            ContextMenuStrip = BuildMenu(),
         };
-        _tray.MouseClick += (_, e) =>
-        {
-            if (e.Button == Forms.MouseButtons.Left) _panel.Toggle();
-        };
-        _tray.BalloonTipClicked += (_, _) =>
+        _tray.LeftClicked += () => _panel.Toggle();
+        _tray.BalloonClicked += () =>
         {
             if (_balloonIsUpdate && _pendingUpdate is not null) ApplyUpdate();
             else _panel.ShowNearTray();
@@ -152,7 +154,7 @@ public sealed class TrayController : IDisposable
                 }
             }
             catch (Exception ex) { Log.Error("Atualizador", ex); }
-            if (_updateItem is not null) _updateItem.Visible = _updates is not null;
+            if (_updateItem is not null) _updateItem.Visibility = _updates is not null ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
             if (_updates is not null) _panel.SetUpdateStatus(L.T("Procurar atualização", "Check for updates"), true); // o painel nasce antes do atualizador
         }
 
@@ -183,7 +185,7 @@ public sealed class TrayController : IDisposable
                 _settings.ChristmasTheme = season;
                 _settings.Save();
                 Theme.Apply(_settings);
-                if (_last is not null) UpdateTrayIcon(_last);
+                if (_shown is not null) UpdateTrayIcon(_shown);
                 _widget.ApplySettings();
             });
         w.Show();
@@ -198,7 +200,7 @@ public sealed class TrayController : IDisposable
         _onboarding.StepChanged += OnOnboardingStep;
         _onboarding.SendDeviceRequested += ShowSendDevice;
         _onboarding.SearchAgainRequested += () => BeginRefresh();
-        if (_last is not null) ShowFoundInOnboarding(_last);
+        if (_shown is not null) ShowFoundInOnboarding(_shown);
         _onboarding.Closed += (_, _) =>
         {
             _onboarding = null;
@@ -225,7 +227,7 @@ public sealed class TrayController : IDisposable
         if (step <= OnboardingWindow.FoundPage) { EndShowcase(); return; }
         step -= OnboardingWindow.FoundPage;
 
-        var devices = _last?.Devices ?? Array.Empty<DeviceEntry>();
+        var devices = _shown?.Devices ?? Array.Empty<DeviceEntry>();
         var examples = PanelView.MainRows(devices, _settings.LowBatteryThreshold, DateTime.UtcNow).Count == 0 ? Demo.Examples() : null;
         var pulse = Theme.Pulse();
         var spot = step switch { 1 => PanelWindow.Spot.Panel, 2 => PanelWindow.Spot.Refresh, _ => PanelWindow.Spot.Others };
@@ -236,7 +238,7 @@ public sealed class TrayController : IDisposable
 
         _trayRing?.Close();
         _trayRing = null;
-        if (step == 1 && Native.TrayIconRect(_tray) is { } icon)
+        if (step == 1 && _tray.GetRect() is { } icon)
         {
             _trayRing = new TrayRingWindow(icon, pulse);
             _trayRing.Show();
@@ -284,9 +286,14 @@ public sealed class TrayController : IDisposable
         panel.RestartRequested += Restart;
         panel.SettingsChanged += () =>
         {
-            _alerted.Clear(); // limite novo: reavaliar do zero na proxima leitura
-            if (_last is not null) UpdateTrayIcon(_last);
+            // Limite novo: reavaliar do zero na proxima leitura. Outro ajuste (um nome trocado) nao repete o aviso ja dado.
+            if (_alertedThreshold != _settings.LowBatteryThreshold) { _alertedThreshold = _settings.LowBatteryThreshold; _alerted.Clear(); }
             _widget.ApplySettings();
+            if (_last is null) return;
+            _shown = Arrange(_last); // nome ou par novo
+            _panel.ShowResult(_shown);
+            _widget.ShowResult(_shown);
+            UpdateTrayIcon(_shown);
         };
         return panel;
     }
@@ -301,7 +308,7 @@ public sealed class TrayController : IDisposable
         bool inSettings = _panel.IsShowingSettings;
         var old = _panel;
         _panel = CreatePanel();
-        if (_last is not null) _panel.ShowResult(_last);
+        if (_shown is not null) _panel.ShowResult(_shown);
         old.Close();
         if (wasVisible)
         {
@@ -317,32 +324,38 @@ public sealed class TrayController : IDisposable
             _ui.BeginInvoke(() =>
             {
                 Theme.Apply(_settings);
-                if (_last is not null) UpdateTrayIcon(_last); // a barra pode ter trocado de tema
+                if (_shown is not null) UpdateTrayIcon(_shown); // a barra pode ter trocado de tema
             });
     }
 
-    private Forms.ContextMenuStrip BuildMenu()
+    private ContextMenu BuildMenu()
     {
-        var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add(L.T("Atualizar agora", "Refresh now"), null, (_, _) => BeginRefresh());
-        menu.Items.Add(L.T("Abrir painel", "Open panel"), null, (_, _) => _panel.ShowNearTray());
-        menu.Items.Add(new Forms.ToolStripSeparator());
+        var menu = new ContextMenu();
+        menu.Items.Add(Item(L.T("Atualizar agora", "Refresh now"), () => BeginRefresh()));
+        menu.Items.Add(Item(L.T("Abrir painel", "Open panel"), () => _panel.ShowNearTray()));
+        menu.Items.Add(new Separator());
 
-        var autostartItem = new Forms.ToolStripMenuItem(L.T("Iniciar com o Windows", "Start with Windows"))
+        var autostartItem = new MenuItem
         {
-            CheckOnClick = true,
-            Checked = Autostart.IsEnabled(),
+            Header = L.T("Iniciar com o Windows", "Start with Windows"),
+            IsCheckable = true,
+            IsChecked = Autostart.IsEnabled(),
         };
         autostartItem.Click += (_, _) =>
         {
-            Autostart.Set(autostartItem.Checked);
-            autostartItem.Checked = Autostart.IsEnabled();
+            Autostart.Set(autostartItem.IsChecked);
+            autostartItem.IsChecked = Autostart.IsEnabled();
         };
+        menu.Opened += (_, _) => autostartItem.IsChecked = Autostart.IsEnabled();
         menu.Items.Add(autostartItem);
 
-        menu.Items.Add(L.T("Abrir pasta de dados", "Open data folder"), null, (_, _) => OpenDataFolder());
+        menu.Items.Add(Item(L.T("Abrir pasta de dados", "Open data folder"), OpenDataFolder));
 
-        _updateItem = new Forms.ToolStripMenuItem(L.T("Procurar atualização", "Check for updates")) { Visible = false };
+        _updateItem = new MenuItem
+        {
+            Header = L.T("Procurar atualização", "Check for updates"),
+            Visibility = System.Windows.Visibility.Collapsed,
+        };
         _updateItem.Click += (_, _) =>
         {
             if (_pendingUpdate is not null) ApplyUpdate();
@@ -350,9 +363,16 @@ public sealed class TrayController : IDisposable
         };
         menu.Items.Add(_updateItem);
 
-        menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add(L.T("Sair", "Exit"), null, (_, _) => Exit());
+        menu.Items.Add(new Separator());
+        menu.Items.Add(Item(L.T("Sair", "Exit"), Exit));
         return menu;
+
+        static MenuItem Item(string text, Action onClick)
+        {
+            var mi = new MenuItem { Header = text };
+            mi.Click += (_, _) => onClick();
+            return mi;
+        }
     }
 
     /// <summary>Abre um site ou arquivo no programa padrao do Windows.</summary>
@@ -454,11 +474,16 @@ public sealed class TrayController : IDisposable
         RefreshLive(passive: true, bluetooth: false);
     }
 
+    private RefreshResult Arrange(RefreshResult r) =>
+        new() { Devices = MyDevices.Apply(r.Devices, _settings), WhenUtc = r.WhenUtc, FatalError = r.FatalError, Arrived = r.Arrived };
+
     /// <param name="fresh">Leitura nova (Atualizar, abrir, aparelho que conectou), nao a escuta ao vivo: toca a animacao do Natal.</param>
     private void ApplyResult(RefreshResult result, bool notify = false, bool fresh = false)
     {
-        var before = _last;
+        var before = _shown;
         _last = result;
+        NoteDevicesSeen(result);
+        _shown = result = Arrange(result);
         // App aberto na virada do mes (30/11 -> 1/12, 31/12 -> 1/1): a estacao so era recalculada no Theme.Apply (auditoria de 2026-12-08).
         if (fresh && Look.Season(_settings.ChristmasTheme, DateTime.Today) != Theme.Season) Theme.Apply(_settings);
         _panel.ShowResult(result);
@@ -467,7 +492,6 @@ public sealed class TrayController : IDisposable
         ShowFoundInOnboarding(result);
         if (notify && before is not null && _demo is null) AnnounceChanges(before, result);
         if (_settings.AlertsEnabled && _demo is null) EvaluateLowBattery(result);
-        if (_demo is null) NoteDevicesSeen(result);
         if (_supportAfterReading is { } from) { _supportAfterReading = null; ShowSupport(from); }
     }
 
@@ -482,7 +506,9 @@ public sealed class TrayController : IDisposable
     /// <summary>Contador da tela de apoio: aparelho que apareceu com bateria pela primeira vez.</summary>
     private void NoteDevicesSeen(RefreshResult result)
     {
-        var fresh = result.Devices.Where(d => d.ShowsBattery && !_settings.DevicesSeen.Contains(d.Key)).Select(d => d.Key).ToList();
+        if (_demo is not null) return;
+        // Sem o "#...": o mesmo controle em outra porta USB nao conta como aparelho novo.
+        var fresh = result.Devices.Where(d => d.ShowsBattery).Select(d => d.Key.Split('#')[0]).Distinct().Except(_settings.DevicesSeen).ToList();
         if (fresh.Count == 0) return;
         _settings.DevicesSeen.AddRange(fresh);
         _settings.Save();
@@ -500,8 +526,9 @@ public sealed class TrayController : IDisposable
         // Verde so quando todos os que tem numero estao em 100% informando a carga (o icone fala do mais fraco).
         bool full = rows.Where(r => r.ValueKind == ValueKind.Percent).ToList() is { Count: > 0 } pct && pct.All(r => r.IsFull);
         int low = _settings.LowBatteryThreshold;
+        bool lightBar = TrayIconFactory.IsLightTaskbar();
         _trayAnim?.Stop();
-        SetTrayIcon(TrayIconFactory.Create(weakest, low, full: full, season: Theme.Season));
+        SetTrayIcon(TrayIconFactory.Create(weakest, low, full: full, season: Theme.Season, lightTaskbar: lightBar));
         _tray.Text = TooltipText(rows);
 
         // Natal: leitura nova toca o enfeite (~1,5 s) e volta ao icone parado; bateria baixa fica sem.
@@ -511,19 +538,20 @@ public sealed class TrayController : IDisposable
         timer.Tick += (_, _) =>
         {
             bool done = frame == TrayIconFactory.Frames;
-            SetTrayIcon(TrayIconFactory.Create(weakest, low, full: full, season: Theme.Season, frame: done ? -1 : frame++));
+            SetTrayIcon(TrayIconFactory.Create(weakest, low, full: full, season: Theme.Season, frame: done ? -1 : frame++, lightTaskbar: lightBar));
             if (done) timer.Stop();
         };
         _trayAnim = timer;
         timer.Start();
     }
 
-    private void SetTrayIcon(System.Drawing.Icon icon)
+    private void SetTrayIcon(IntPtr icon)
     {
+        if (icon == IntPtr.Zero) return;
         var previous = _currentIcon;
         _currentIcon = icon;
         _tray.Icon = icon;
-        previous?.Dispose();
+        if (previous != IntPtr.Zero) TrayIconFactory.DestroyIcon(previous);
     }
 
     /// <summary>Uma linha por aparelho, mais fracos primeiro; o que nao cabe em 63 vira "+N".</summary>
@@ -692,7 +720,7 @@ public sealed class TrayController : IDisposable
         foreach (var a in plan)
         {
             _pendingReading.Add(a.Key);
-            _widget.Notify(new Notice(a.Key, a.Name, a.Kind, NoticeKind.Reading));
+            _widget.Notify(new Notice(a.Key, _settings.DeviceNames.GetValueOrDefault(a.Key, a.Name), a.Kind, NoticeKind.Reading));
         }
     }
 
@@ -701,7 +729,7 @@ public sealed class TrayController : IDisposable
     {
         foreach (var key in _pendingReading.ToList())
         {
-            var d = _last?.Devices.FirstOrDefault(x => string.Equals(x.Key, key, StringComparison.OrdinalIgnoreCase));
+            var d = _shown?.Devices.FirstOrDefault(x => string.Equals(x.Key, key, StringComparison.OrdinalIgnoreCase));
             _widget.Notify(new Notice(key, d?.DisplayName ?? "Aparelho", d?.Kind ?? DeviceKind.Generic, NoticeKind.Connected));
         }
         _pendingReading.Clear();
@@ -732,6 +760,8 @@ public sealed class TrayController : IDisposable
         foreach (var o in old.Values.Where(o => o.IsConnected))
         {
             if ((now.TryGetValue(o.Key, out var n) && n.IsConnected) || arrived.Contains(o.Key)) continue;
+            // O controle foi do Bluetooth para o cabo: a chave muda (DualSense#...), o aparelho nao saiu.
+            if (n is null && o.Key.Contains('#') && arrived.Any(k => k.Split('#')[0] == o.Key.Split('#')[0])) continue;
             Announce(new Notice(o.Key, o.DisplayName, o.Kind, NoticeKind.Disconnected));
         }
     }
@@ -779,7 +809,7 @@ public sealed class TrayController : IDisposable
         Log.Write($"Aviso ({place}): {n.Name} {n.What} {n.Value ?? "sem dado"}.");
         if (place == "widget") { _widget.Notify(n); return; }
         var (title, text) = n.Balloon;
-        ShowBalloon(title, text, n.Low ? Forms.ToolTipIcon.Warning : Forms.ToolTipIcon.Info, silent: true);
+        ShowBalloon(title, text, warning: n.Low, silent: true);
         if (_settings.NotifySound && n.Sound is { } c) Sounds.Play(c);
     }
 
@@ -790,7 +820,7 @@ public sealed class TrayController : IDisposable
     /// </summary>
     public void ShowNotifySample()
     {
-        var rows = PanelView.MainRows(_last?.Devices ?? Array.Empty<DeviceEntry>(), _settings.LowBatteryThreshold, DateTime.UtcNow);
+        var rows = PanelView.MainRows(_shown?.Devices ?? Array.Empty<DeviceEntry>(), _settings.LowBatteryThreshold, DateTime.UtcNow);
         if (rows.Count == 0) rows = PanelView.MainRows(Demo.Examples().Devices, _settings.LowBatteryThreshold, DateTime.UtcNow);
         var r = rows.FirstOrDefault(x => x.ValueKind == ValueKind.Percent) ?? rows.FirstOrDefault();
         if (r is null) return;
@@ -808,7 +838,7 @@ public sealed class TrayController : IDisposable
         else if (place == "windows")
         {
             var (title, text) = done.Balloon;
-            ShowBalloon("Exemplo: " + title, text, Forms.ToolTipIcon.Info, silent: true);
+            ShowBalloon("Exemplo: " + title, text, warning: false, silent: true);
             if (_settings.NotifySound && done.Sound is { } c) Sounds.Play(c);
         }
     }
@@ -825,7 +855,7 @@ public sealed class TrayController : IDisposable
             if (info is null)
             {
                 _panel.SetUpdateStatus(fromPanel ? L.T("Você já tem a mais nova", "You have the latest") : L.T("Procurar atualização", "Check for updates"), !fromPanel);
-                if (!quiet) ShowBalloon(AppInfo.Name, L.T($"Você já está na versão mais nova ({AppInfo.Version}).", $"You’re on the latest version ({AppInfo.Version})."), Forms.ToolTipIcon.Info);
+                if (!quiet) ShowBalloon(AppInfo.Name, L.T($"Você já está na versão mais nova ({AppInfo.Version}).", $"You’re on the latest version ({AppInfo.Version})."), warning: false);
                 return;
             }
             await _updates.DownloadUpdatesAsync(info);
@@ -836,16 +866,16 @@ public sealed class TrayController : IDisposable
             // Canal de teste: troca sozinho, sem esperar o clique (pedido do dono
             // em 2026-11-03). Volta quieto pelo --startup, como no login.
             if (AppInfo.IsTest) { ApplyUpdate(); return; }
-            if (_updateItem is not null) _updateItem.Text = L.T($"Reiniciar e atualizar para {version}", $"Restart and update to {version}");
+            if (_updateItem is not null) _updateItem.Header = L.T($"Reiniciar e atualizar para {version}", $"Restart and update to {version}");
             _panel.SetUpdateStatus(L.T($"Reiniciar e atualizar para {version}", $"Restart and update to {version}"), true);
-            ShowBalloon(L.T("Atualização pronta", "Update ready"), L.T($"{AppInfo.Name} {version}: clique aqui para reiniciar e atualizar.", $"{AppInfo.Name} {version}: click here to restart and update."), Forms.ToolTipIcon.Info);
+            ShowBalloon(L.T("Atualização pronta", "Update ready"), L.T($"{AppInfo.Name} {version}: clique aqui para reiniciar e atualizar.", $"{AppInfo.Name} {version}: click here to restart and update."), warning: false);
             _balloonIsUpdate = true;
         }
         catch (Exception ex)
         {
             Log.Error("Atualizador", ex);
             _panel.SetUpdateStatus(fromPanel ? L.T("Não deu; tentar de novo", "Didn’t work; try again") : L.T("Procurar atualização", "Check for updates"), true);
-            if (!quiet) ShowBalloon(AppInfo.Name, L.T("Não deu para procurar atualização. Detalhes no log.", "Couldn’t check for updates. Details in the log."), Forms.ToolTipIcon.Warning);
+            if (!quiet) ShowBalloon(AppInfo.Name, L.T("Não deu para procurar atualização. Detalhes no log.", "Couldn’t check for updates. Details in the log."), warning: true);
         }
         finally { _checkingUpdate = false; }
     }
@@ -864,16 +894,11 @@ public sealed class TrayController : IDisposable
         }
     }
 
-    /// <param name="silent">Sem o som do Windows: o Joule toca o dele (cai para o normal se nao der).</param>
-    private void ShowBalloon(string title, string text, Forms.ToolTipIcon icon, bool silent = false)
+    /// <param name="silent">Sem o som do Windows: o Joule toca o dele.</param>
+    private void ShowBalloon(string title, string text, bool warning, bool silent = false)
     {
         _balloonIsUpdate = false;
-        try
-        {
-            if (silent && Native.ShowSilentBalloon(_tray, title, text, icon == Forms.ToolTipIcon.Warning)) return;
-            _tray.ShowBalloonTip(8000, title, text, icon);
-        }
-        catch (Exception ex) { Log.Error("Balloon", ex); }
+        _tray.ShowBalloon(title, text, warning, silent);
     }
 
     /// <summary>Abre outra instancia com --restart (ela espera esta soltar o mutex) e sai.</summary>
@@ -896,6 +921,8 @@ public sealed class TrayController : IDisposable
     {
         Microsoft.Win32.SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
         Theme.Changed -= OnThemeChanged;
+        _trayAnim?.Stop();
+        _trayAnim = null;
         _bluetoothTimer.Stop();
         _updateTimer.Stop();
         _arrivalSettle.Stop();
@@ -906,6 +933,6 @@ public sealed class TrayController : IDisposable
         try { _tray.Dispose(); } catch { }
         try { _panel.Close(); } catch { }
         try { _widget.Close(); } catch { }
-        _currentIcon?.Dispose();
+        if (_currentIcon != IntPtr.Zero) { TrayIconFactory.DestroyIcon(_currentIcon); _currentIcon = IntPtr.Zero; }
     }
 }

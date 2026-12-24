@@ -28,9 +28,10 @@ public sealed class SteelSeriesProvider : IStandaloneProvider
     /// <summary>Null = o aparelho esta desligado ou fora do alcance da base.</summary>
     internal delegate BatteryReading? Parser(byte[] d, ushort pid);
 
-    internal sealed record Spec(string Name, ushort[] Pids, int Interface, ushort UsagePage, byte[] Request, Parser Parse, DeviceKind Kind, bool Wired = false);
+    internal sealed record Spec(string Name, ushort[] Pids, int Interface, ushort UsagePage, byte[] Request, Parser Parse, DeviceKind Kind, bool Wired = false, bool Echo = false);
 
     private static readonly byte[] NovaStatus = { 0x00, 0xB0 };
+    internal static readonly byte[] OmniStatus = { 0x01, 0xB0 };
 
     private static readonly Spec[] Specs =
     {
@@ -43,6 +44,9 @@ public sealed class SteelSeriesProvider : IStandaloneProvider
         new("SteelSeries Arctis Nova 3P/3X Wireless", new ushort[] { 0x2269, 0x226D }, 3, 0xFFC0, NovaStatus, Nova5, DeviceKind.Headset),
         new("SteelSeries Arctis GameBuds", new ushort[] { 0x230A }, 3, 0xFFC0, NovaStatus, GameBuds, DeviceKind.Headset),
         new("SteelSeries Arctis Nova Pro Wireless", new ushort[] { 0x12E0, 0x12E5 }, 4, 0, new byte[] { 0x06, 0xB0 }, NovaPro, DeviceKind.Headset),
+        // Issue #332: o HeadsetControl (#584, conferido la em 93%) e a captura do SteelSeries GG da #74 (14%) dao o mesmo formato.
+        // Echo: o GG usa o mesmo canal para outras perguntas, entao so vale a resposta que repete 01 B0.
+        new("SteelSeries Arctis Nova Pro Omni", new ushort[] { 0x2290 }, 3, 0xFFC0, OmniStatus, NovaProOmni, DeviceKind.Headset, Echo: true),
 
         // --- mouses (rivalcfg) ---
         new("SteelSeries Aerox 3 Wireless", new ushort[] { 0x1838, 0x1878 }, 3, 0, new byte[] { 0x00, 0xD2 }, Aerox, DeviceKind.Mouse),
@@ -95,7 +99,7 @@ public sealed class SteelSeriesProvider : IStandaloneProvider
         using var session = HidRequest.Open(new[] { target });
         if (session is null) return BatteryReading.NoData(L.T("o canal de bateria não abriu", "the battery channel didn’t open"));
 
-        var reply = session.Ask(target, spec.Request, r => r.Length >= 2, AskTimeout);
+        var reply = session.Ask(target, spec.Request, r => r.Length >= 2 && (!spec.Echo || r.AsSpan().StartsWith(spec.Request)), AskTimeout);
         if (reply is null) return BatteryReading.NoData(L.T("não respondeu; ligue o aparelho e atualize", "didn’t answer; turn the device on and refresh"));
 
         BatteryReading? reading;
@@ -150,6 +154,9 @@ public sealed class SteelSeriesProvider : IStandaloneProvider
     }
 
     internal static BatteryReading? NovaPro(byte[] d, ushort _) => d[15] == 0x01 ? null : Pct(Steps(d[6], 8), d[15] == 0x02);
+
+    /// <summary>Como o Nova Pro (estado no [15]: 1 = desligado, 2 = no cabo, 8 = ligado), mas o [6] ja vem em percentual.</summary>
+    internal static BatteryReading? NovaProOmni(byte[] d, ushort _) => d[15] == 0x01 ? null : Pct(d[6], d[15] == 0x02);
 
     /// <summary>Aerox/Prime: [1] bit 7 = carregando, resto = nivel em passos de 5% a partir de 1.
     /// Nivel 0 = o receptor respondeu sem nivel (#106): "sem dado" com motivo claro, nao "fora da faixa (-5)".</summary>

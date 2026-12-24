@@ -340,6 +340,7 @@ public partial class WidgetWindow : Window
 
     private string _blurShape = "";
     private BlurUnderlay? _blur;
+    private bool _blurFailed;
 
     /// <summary>O desfoque so atras do cartao e da lingueta (o resto da janela e' transparente e deixa o clique passar).</summary>
     private void UpdateBlur()
@@ -362,10 +363,14 @@ public partial class WidgetWindow : Window
             shapes.Add(Px(Card, 10));
             if (NoticeClip.Visibility == Visibility.Visible && NoticeTab.ActualWidth > 0) shapes.Add(Px(NoticeTab, 0));
         }
-        string key = string.Join(";", shapes) + Theme.BlurOpacity;
+        string key = string.Join(";", shapes) + "|" + Theme.BlurOpacity;
         if (key == _blurShape) return;
         _blurShape = key;
-        _blur ??= BlurUnderlay.Attach(this);
+        if (!_blurFailed)
+        {
+            _blur ??= BlurUnderlay.Attach(this);
+            if (_blur is null) _blurFailed = true;
+        }
         _blur?.Update(shapes, 8 * VisualTreeHelper.GetDpi(this).DpiScaleX, Theme.BlurOpacity);
     }
 

@@ -2,7 +2,7 @@
 
 [Português](arquitetura.md)
 
-Joule is a single self-contained `win-x64` executable (.NET 8, WPF) that runs
+Joule is a single self-contained `win-x64` executable (.NET 10, WPF) that runs
 without administrator rights.
 
 ## Layers

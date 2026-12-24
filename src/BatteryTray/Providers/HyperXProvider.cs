@@ -26,11 +26,14 @@ public sealed class HyperXProvider : IStandaloneProvider
     /// <summary>Le o aparelho; null = desligado ou longe da base.</summary>
     private delegate BatteryReading? Reader(Func<byte[], Func<byte[], bool>, byte[]?> ask);
 
+    // O 018B traz o canal FF90/0303 na interface 3 (envio de 19/12); pagina e uso ja apontam um canal so.
+    private const int AnyInterface = -1;
+
     private sealed record Spec(string Name, ushort Vid, ushort[] Pids, int Interface, ushort UsagePage, ushort Usage, DeviceKind Kind, bool Wired, Reader Read);
 
     private static readonly Spec[] Specs =
     {
-        new("HyperX Cloud II Wireless", VidHp, new ushort[] { 0x0696, 0x018B }, 0, 0xFF90, 0x0303, DeviceKind.Headset, false, CloudII),
+        new("HyperX Cloud II Wireless", VidHp, new ushort[] { 0x0696, 0x018B }, AnyInterface, 0xFF90, 0x0303, DeviceKind.Headset, false, CloudII),
         new("HyperX Cloud II Wireless", VidKingston, new ushort[] { 0x1718 }, 0, 0, 0, DeviceKind.Headset, false, CloudIIKingston),
         new("HyperX Cloud Alpha Wireless", VidHp, new ushort[] { 0x098D }, 3, 0xFF43, 0x0202, DeviceKind.Headset, false, AlphaWireless),
         new("HyperX Cloud Alpha 2 Wireless", VidHp, new ushort[] { 0x08BE }, 2, 0xFF13, 0xFF00, DeviceKind.Headset, false, Alpha2Wireless),
@@ -67,12 +70,7 @@ public sealed class HyperXProvider : IStandaloneProvider
 
     private static BatteryReading Read(Spec spec, List<HidCollection> cols)
     {
-        string mi = $"&mi_{spec.Interface:D2}";
-        var target = cols.FirstOrDefault(c => HidRequest.CanAsk(c) && c.OutputLen > 0 && c.InputLen > 0
-            && (spec.UsagePage == 0 || c.UsagePage == spec.UsagePage)
-            && (spec.Usage == 0 || c.Usage == spec.Usage)
-            && (c.Path.Contains(mi, StringComparison.OrdinalIgnoreCase)
-                || (spec.Interface == 0 && !c.Path.Contains("&mi_", StringComparison.OrdinalIgnoreCase))));
+        var target = cols.FirstOrDefault(c => HidRequest.CanAsk(c) && IsChannel(spec, c));
         if (target is null) return BatteryReading.NoData(L.T("não achei o canal de bateria deste aparelho", "couldn’t find this device’s battery channel"));
 
         using var session = HidRequest.Open(new[] { target });
@@ -93,6 +91,21 @@ public sealed class HyperXProvider : IStandaloneProvider
         return silent
             ? BatteryReading.NoData(L.T("não respondeu; ligue o aparelho e atualize", "didn’t answer; turn the device on and refresh"))
             : BatteryReading.NoData(L.T("desligado ou longe da base; ligue e atualize", "off or far from the base; turn it on and refresh"));
+    }
+
+    /// <summary>A colecao e' o canal de bateria do modelo (sem olhar a licenca da marca).</summary>
+    internal static bool IsChannel(HidCollection c) =>
+        ById.TryGetValue(BatteryTray.Core.Known.Id(c.Vid, c.Pid), out var spec) && IsChannel(spec, c);
+
+    private static bool IsChannel(Spec spec, HidCollection c)
+    {
+        string mi = $"&mi_{spec.Interface:D2}";
+        return c.OutputLen > 0 && c.InputLen > 0
+            && (spec.UsagePage == 0 || c.UsagePage == spec.UsagePage)
+            && (spec.Usage == 0 || c.Usage == spec.Usage)
+            && (spec.Interface == AnyInterface
+                || c.Path.Contains(mi, StringComparison.OrdinalIgnoreCase)
+                || (spec.Interface == 0 && !c.Path.Contains("&mi_", StringComparison.OrdinalIgnoreCase)));
     }
 
     private DeviceEntry Entry(Spec spec, string hardwareId, BatteryReading reading) => new()

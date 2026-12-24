@@ -25,8 +25,6 @@ public sealed class ReadingCache
     private readonly Dictionary<string, CachedReading> _items = new(StringComparer.OrdinalIgnoreCase);
     private readonly object _gate = new();
 
-    private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
-
     public CachedReading? Get(string key)
     {
         lock (_gate) return _items.TryGetValue(key, out var v) ? v : null;
@@ -57,8 +55,8 @@ public sealed class ReadingCache
         {
             if (File.Exists(AppPaths.StateFile))
             {
-                var raw = JsonSerializer.Deserialize<Dictionary<string, CachedReading>>(
-                    File.ReadAllText(AppPaths.StateFile));
+                var raw = JsonSerializer.Deserialize(
+                    File.ReadAllText(AppPaths.StateFile), CoreJsonContext.Default.DictionaryStringCachedReading);
                 if (raw is not null)
                 {
                     foreach (var kv in raw) cache._items[kv.Key] = kv.Value;
@@ -80,7 +78,7 @@ public sealed class ReadingCache
             AppPaths.EnsureDir();
             Dictionary<string, CachedReading> snapshot;
             lock (_gate) snapshot = new Dictionary<string, CachedReading>(_items);
-            AppPaths.WriteAtomic(AppPaths.StateFile, JsonSerializer.Serialize(snapshot, Options));
+            AppPaths.WriteAtomic(AppPaths.StateFile, JsonSerializer.Serialize(snapshot, CoreJsonContext.Default.DictionaryStringCachedReading));
         }
         catch (Exception ex) { Log.Error("ReadingCache.Save", ex); }
     }

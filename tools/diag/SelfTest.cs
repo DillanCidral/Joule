@@ -174,6 +174,15 @@ internal static partial class SelfTest
         Check("pelta charging flag", RogPeltaProvider.ParseCharging(peltaCharge));
         Check("pelta owns only its receiver", new RogPeltaProvider().SupportedIds is [(0x0B05, 0x1B84)]);
 
+        // --- ROG Omni Receiver (C2, issue #166): 03 12 07 once, level in byte 5 (62 and 73 in the captures). ---
+        Check("rog omni request 03 12 07", RogOmniProvider.Request is [0x03, 0x12, 0x07]);
+        Eq("rog omni 62% (capture 1)", 62, RogOmniProvider.ParseLevel(B(0x03, 0x12, 0x07, 0x00, 0x00, 0x3E, 0x02, 0x14, 0x15, 0x0F)));
+        Eq("rog omni 73% (capture 2)", 73, RogOmniProvider.ParseLevel(B(0x03, 0x12, 0x07, 0x00, 0x00, 0x49, 0x02, 0x14, 0x68, 0x0F)));
+        Check("rog omni reply to 03 12 00 is not the battery", RogOmniProvider.ParseLevel(B(0x03, 0x12, 0x00, 0x02, 0x00, 0x01, 0x00)) is null);
+        Check("rog omni FF AA and 0 are not a level", RogOmniProvider.ParseLevel(B(0x03, 0x12, 0x07, 0x00, 0x00, 0xFF, 0xAA)) is null && RogOmniProvider.ParseLevel(B(0x03, 0x12, 0x07, 0x00, 0x00, 0x00, 0x00)) is null);
+        Check("rog omni short reply rejected", RogOmniProvider.ParseLevel(B(0x03, 0x12, 0x07)) is null);
+        Check("rog omni owns only its receiver", new RogOmniProvider().SupportedIds is [(0x0B05, 0x1ACE)]);
+
         // --- GameSir Cyclone 2 (C2, issue #175): 0F F2 once, level in byte 36 of report 0x12 (58 and 48 in the captures). ---
         Check("gamesir request 0F F2 (with and without report id)", GameSirProvider.BuildRequest(0) is [0x0F, 0xF2] && GameSirProvider.BuildRequest(1) is [0x00, 0x0F, 0xF2]);
         var gs = new byte[64]; gs[0] = 0x12; gs[1] = 0x80; gs[2] = 0x80; gs[3] = 0x7F; gs[4] = 0x80; gs[5] = 0x0F; gs[36] = 58; gs[37] = 0x02; gs[38] = 0xFF; gs[39] = 0x44;
@@ -675,6 +684,12 @@ internal static partial class SelfTest
         Check("ss gamebuds no estojo", SteelSeriesProvider.GameBuds(B(0xB0, 0, 0, 0x02, 0x02, 70, 40), 0x230A) is null);
         var pro = new byte[16]; pro[0] = 0x06; pro[6] = 4; pro[15] = 0x08;
         Eq("ss nova pro 4 de 8", 50, SteelSeriesProvider.NovaPro(pro, 0x12E0)?.Percent);
+        // Nova Pro Omni: a resposta inteira da captura da #74 (o SteelSeries GG mostrando 14%).
+        var omni = B(0x01, 0xB0, 0x00, 0x00, 0x04, 0x02, 0x0E, 0x00, 0x0A, 0x01, 0x00, 0x0A, 0x05, 0x00, 0x08, 0x08, 0x03);
+        Eq("ss nova pro omni 14% (captura)", 14, SteelSeriesProvider.NovaProOmni(omni, 0x2290)?.Percent);
+        Check("ss nova pro omni pergunta 01 B0", SteelSeriesProvider.OmniStatus is [0x01, 0xB0]);
+        omni[15] = 0x02; Check("ss nova pro omni carregando", SteelSeriesProvider.NovaProOmni(omni, 0x2290)?.ChargeText == "carregando");
+        omni[15] = 0x01; Check("ss nova pro omni desligado", SteelSeriesProvider.NovaProOmni(omni, 0x2290) is null);
         Eq("ss aerox nivel 15 = 70%", 70, SteelSeriesProvider.Aerox(B(0xD2, 15), 0x1838)?.Percent);
         Check("ss aerox carregando", SteelSeriesProvider.Aerox(B(0xD2, 0x80 | 15), 0x1838)?.ChargeText == "carregando");
         // Item 46 (#106): o Math.Clamp mostrava 0% no Aerox 3 com nivel 0; fora da faixa e' "sem dado" (regra 6).
@@ -687,6 +702,13 @@ internal static partial class SelfTest
         Check("ss handles", new SteelSeriesProvider().Handles(0x1038, 0x12E0) && !new SteelSeriesProvider().Handles(0x1038, 0x0001));
 
         // --- HyperX ---
+        // Cloud II 018B (envio de 19/12): o canal FF90/0303 fica em mi_03; o vizinho FF00 e o 000C nao servem.
+        HidCollection Hx(ushort pid, string mi, ushort page, ushort usage) => new()
+            { Path = $@"\\?\hid#vid_03f0&pid_{pid:x4}&{mi}&col03#x", Vid = 0x03F0, Pid = pid, UsagePage = page, Usage = usage, InputLen = 20, OutputLen = 20 };
+        Check("hx cloud II 018B acha o canal na interface 3", HyperXProvider.IsChannel(Hx(0x018B, "mi_03", 0xFF90, 0x0303)));
+        Check("hx cloud II 018B nao pega outro canal da interface 3", !HyperXProvider.IsChannel(Hx(0x018B, "mi_03", 0xFF00, 0x0001)));
+        Check("hx cloud II 0696 segue achando na interface 0", HyperXProvider.IsChannel(Hx(0x0696, "mi_00", 0xFF90, 0x0303)));
+        Check("hx alpha 2 continua presa a interface 2", !HyperXProvider.IsChannel(Hx(0x08BE, "mi_03", 0xFF13, 0xFF00)));
         Eq("hx cloud II nivel em [7]", 66, HyperXProvider.ParseCloudII(B(0x06, 0xFF, 0xBB, 0x02, 0, 0, 0, 66), B(0x06, 0xFF, 0xBB, 0x03, 0x00)).Percent);
         Check("hx cloud II carregando em [4]", HyperXProvider.ParseCloudII(B(0x06, 0xFF, 0xBB, 0x02, 0, 0, 0, 66), B(0x06, 0xFF, 0xBB, 0x03, 0x01)).ChargeText == "carregando");
         Check("hx kingston pede com BB e o comando", HyperXProvider.KingstonRequest(0x02)[14] == 0xBB && HyperXProvider.KingstonRequest(0x02)[15] == 0x02);
@@ -740,6 +762,11 @@ internal static partial class SelfTest
         Check("logi fone carregando", LogitechProvider.ParseHeadset(B(0x11, 0xFF, 0x08, 0x0A, 0x0F, 0x0A, 0x03), g633)?.ChargeText == "carregando");
         Check("logi fone desligado (FF)", LogitechProvider.ParseHeadset(B(0x11, 0xFF, 0xFF, 0x08, 0x0A, 0x09, 0x00), g633) is null);
         Eq("logi fone meio da reta", 70, LogitechProvider.Interpolate(3900, g633));
+        // G535 (#236): a pergunta vai no FF43/0202; o 000C/0001 nao tem saida.
+        HidCollection G535(ushort page, ushort usage, int output) => new() { Path = @"\\?\hid#vid_046d&pid_0ac4#x", Vid = 0x046D, Pid = 0x0AC4, UsagePage = page, Usage = usage, InputLen = 20, OutputLen = output };
+        Check("logi G535 acha o canal FF43", LogitechProvider.IsHeadsetChannel(G535(0xFF43, 0x0202, 20)));
+        Check("logi G535 nao pega o canal 000C", !LogitechProvider.IsHeadsetChannel(G535(0x000C, 0x0001, 20)));
+        Check("logi G535 sem saida nao serve", !LogitechProvider.IsHeadsetChannel(G535(0xFF43, 0x0202, 0)));
         Check("logi handles fone e receptor", new LogitechProvider().Handles(0x046D, 0x0A87) && new LogitechProvider().Handles(0x046D, 0xC52B));
         var nari = new byte[64]; nari[0] = 0xFF; nari[12] = 0x0E; nari[13] = 0xD8;
         Eq("razer nari 3800 mV", 50, RazerProvider.ParseNari(nari)?.Percent);
@@ -998,6 +1025,74 @@ internal static partial class SelfTest
         Check("aparelho que saiu vira desconectado", gone is { IsConnected: false } && gone.Reading.Status == ReadingStatus.Disconnected);
         Check("aparelho que saiu nao recebe pergunta", HidRequest.Sent == sentBefore);
         Check("o outro aparelho segue conectado", after?.Devices.First(d => d.Key == "hid:rapoo").IsConnected == true);
+
+        // --- controles iguais: uma linha para cada (2026-12-18) ---
+        static HidCollection Pad(string path) => new() { Path = path, Vid = 0x054C, Pid = 0x0CE6, UsagePage = 1, Usage = 5, InputLen = 64 };
+        var padA = Pad(@"\\?\HID#VID_054C&PID_0CE6&MI_03#9&AAA&0&0000#{4d1e55b2}");
+        var padB = Pad(@"\\?\hid#vid_054c&pid_0ce6&mi_03#9&bbb&0&0000#{4d1e55b2}");
+        var padBt = Pad(@"\\?\hid#{00001124-0000-1000-8000-00805f9b34fb}_vid&0002054c_pid&0ce6#a&ccc&1&0000#{4d1e55b2}");
+        var dualSense = ProviderRegistry.CreateDefault().Resolve(0x054C, 0x0CE6)!;
+        var claimedPads = new List<HidCollection> { padA, padB };
+        var twoPads = service.ReadAll(dualSense, claimedPads, claimedPads); // caminhos que nao existem: nada abre
+        Check("dois DualSense: duas linhas numeradas, cada uma com a sua chave",
+            twoPads.Select(p => p.DisplayName).SequenceEqual(new[] { "DualSense 1 (PS5)", "DualSense 2 (PS5)" }) && twoPads[0].Key == "dualsense:ps5#9&aaa&0&0000" && twoPads[0].Origin == "Cabo");
+        Check("um DualSense so: sem numero", service.ReadAll(dualSense, new() { padB }, new() { padB }) is { Count: 1 } single && single[0].DisplayName == "DualSense (PS5)");
+        Check("o que ficou guarda o numero quando outro chega",
+            service.ReadAll(dualSense, claimedPads, claimedPads).First(p => p.Key.EndsWith("9&bbb&0&0000")).DisplayName == "DualSense 2 (PS5)");
+        Check("nome que termina em algarismo nao gruda no numero",
+            ReadingService.NumberPads(new() { Dev("ds4#a", BatteryReading.NoData()) with { DisplayName = "DualShock 4 (PS4)" }, Dev("ds4#b", BatteryReading.NoData()) with { DisplayName = "DualShock 4 (PS4)" } }, new())[1].DisplayName == "DualShock 4 #2 (PS4)");
+
+        service.RememberForTest(claimedPads);
+        var oneLeft = service.MarkRemoved(new RefreshResult { Devices = twoPads }, new[] { padA.Path });
+        Check("dois iguais, saiu um: so ele desconecta", oneLeft?.Devices.Single(d => !d.IsConnected).Key == twoPads[0].Key);
+        service.RememberForTest(new[] { padA, padBt });
+        var onCable = new[] { twoPads[0] };
+        Check("saiu do cabo e segue no Bluetooth: a linha nao some", service.MarkRemoved(new RefreshResult { Devices = onCable }, new[] { padA.Path })?.Devices.Single().IsConnected == true);
+
+        DeviceEntry PadRow(string key, string origin, BatteryReading r) => Dev("dualsense:ps5#" + key, r) with { Origin = origin };
+        var noCabo = PadRow("usb", "Cabo", BatteryReading.Percentage(65, chargeText: "carregando"));
+        Check("controle no cabo e no Bluetooth ao mesmo tempo: uma linha so",
+            ReadingService.WithoutCableEcho(new() { noCabo, PadRow("bt", "Bluetooth", BatteryReading.Percentage(65, chargeText: "carregando")) }).Count == 1
+            && ReadingService.WithoutCableEcho(new() { noCabo, PadRow("bt", "Bluetooth", BatteryReading.NoData()) }).Count == 1);
+        Check("um carregando no cabo e outro descarregando no Bluetooth: sao dois",
+            ReadingService.WithoutCableEcho(new() { noCabo, PadRow("bt", "Bluetooth", BatteryReading.Percentage(35)) }).Count == 2);
+        Check("dois no Bluetooth: duas linhas",
+            ReadingService.WithoutCableEcho(new() { PadRow("a", "Bluetooth", BatteryReading.NoData()), PadRow("b", "Bluetooth", BatteryReading.Percentage(35)) }).Count == 2);
+
+        BatteryReading Pro(string level, bool charging) => SwitchProProvider.ToReading(new(level, charging, false));
+        Check("dois Switch Pro (so faixa), um no cabo carregando e outro no Bluetooth: duas linhas",
+            ReadingService.WithoutCableEcho(new() { PadRow("usb", "Cabo", Pro("LOW", true)), PadRow("bt", "Bluetooth", Pro("FULL", false)) }).Count == 2
+            && ReadingService.WithoutCableEcho(new() { PadRow("usb", "Cabo", Pro("LOW", true)), PadRow("bt", "Bluetooth", Pro("LOW", true)) }).Count == 1);
+
+        // --- nomes e pares da pessoa (2026-12-18) ---
+        var mine = new Settings();
+        var viaDongle = Dev("attackshark:r1", BatteryReading.Percentage(70, observedUtc: now.AddMinutes(-20))) with { DisplayName = "Attack Shark R1", Kind = DeviceKind.Mouse, Origin = "Dongle" };
+        var viaBt = Dev("bt:aa", BatteryReading.Percentage(68, observedUtc: now)) with { DisplayName = "R1mouse1", Kind = DeviceKind.Mouse, Origin = "Bluetooth" };
+        var both = new[] { viaDongle, viaBt };
+        Check("dongle e Bluetooth: sem resposta, nunca junta sozinho", MyDevices.Apply(both, mine).Count == 2);
+        Check("so pergunta para o mesmo tipo", MyDevices.Question(new[] { viaDongle, viaBt with { Kind = DeviceKind.Headset } }, mine) is null);
+        Check("nao pergunta para o que esta desligado", MyDevices.Question(new[] { viaDongle, viaBt with { IsConnected = false } }, mine) is null);
+        var pair = MyDevices.Question(both, mine)!.Value.Link;
+        MyDevices.Answer(mine, pair, joined: false);
+        Check("sao diferentes: duas linhas e nao pergunta de novo", MyDevices.Apply(both, mine).Count == 2 && MyDevices.Question(both, mine) is null);
+        MyDevices.Answer(mine, pair, joined: true);
+        Check("juntos: uma linha com a conexao em uso e a chave do dongle",
+            MyDevices.Apply(both, mine) is { Count: 1 } j && j[0] is { Key: "attackshark:r1", DisplayName: "Attack Shark R1", Origin: "Bluetooth", EffectivePercent: 68 } && mine.DeviceLinks.Count == 1);
+        Check("juntos, com o mouse de volta no dongle: mostra o dongle",
+            MyDevices.Apply(new[] { viaDongle, viaBt with { IsConnected = false } }, mine).Single() is { Origin: "Dongle", EffectivePercent: 70 });
+        Check("juntos, so com o Bluetooth: a chave nao muda", MyDevices.Apply(new[] { viaBt }, mine).Single().Key == "attackshark:r1");
+        MyDevices.Rename(mine, "attackshark:r1", "Attack Shark R1", "  Mouse da mesa ");
+        Check("nome dado aparece e o original fica guardado", MyDevices.Apply(both, mine).Single() is { DisplayName: "Mouse da mesa", OriginalName: "Attack Shark R1" });
+        Check("nome e par sobrevivem ao settings.json", System.Text.Json.JsonSerializer.Deserialize<Settings>(System.Text.Json.JsonSerializer.Serialize(mine)) is { } back
+            && MyDevices.Apply(both, back).Single().DisplayName == "Mouse da mesa");
+        MyDevices.Rename(mine, "attackshark:r1", "Attack Shark R1", " ");
+        Check("nome em branco volta ao original", mine.DeviceNames.Count == 0);
+        MyDevices.Answer(mine, pair, joined: false);
+        MyDevices.Rename(mine, "bt:aa", "R1mouse1", "Mouse da mesa");
+        MyDevices.Answer(mine, pair, joined: true);
+        Check("juntar leva o nome dado no Bluetooth", MyDevices.Apply(both, mine).Single().DisplayName == "Mouse da mesa");
+        MyDevices.Answer(mine, pair, joined: false);
+        Check("separar nao deixa dois nomes iguais", MyDevices.Apply(both, mine).Select(d => d.DisplayName).Order().SequenceEqual(new[] { "Attack Shark R1", "Mouse da mesa" }));
 
         // Todo texto do app esta em cada tabela, traduzido ou marcado TODO (o tradutor procura TODO).
         foreach (var lingua in Traducoes.Nomes)

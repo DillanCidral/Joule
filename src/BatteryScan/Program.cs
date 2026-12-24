@@ -204,7 +204,7 @@ internal static class Program
         var clean = ScanPrivacy.Redact(report);
 
         string text = TextReport.Render(clean);
-        string json = JsonSerializer.Serialize(clean, JsonOptions);
+        string json = JsonSerializer.Serialize(clean, ScanJsonContext.Indented.ScanReport);
 
         var written = new List<string>();
         foreach (string dir in CandidateDirectories(options))
@@ -220,14 +220,6 @@ internal static class Program
 
         return written;
     }
-
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        WriteIndented = true,
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-    };
 
     private static IEnumerable<string> CandidateDirectories(ScanOptions options)
     {

@@ -3,7 +3,7 @@ using BatteryTray.Core;
 namespace BatteryTray.Ui;
 
 /// <summary>
-/// `Joule.exe --demo [alerta|vazio|sem-bateria][-widget]` (widget = expandido fixo): o painel com os dados
+/// `Joule.exe --demo [alerta|vazio|sem-bateria|duas][-widget]` (widget = expandido fixo): o painel com os dados
 /// do design v1 (secao 6), sem tocar em hardware nenhum. Serve para conferir
 /// os estados que o PC de desenvolvimento nao consegue produzir -- Bluetooth,
 /// valor antigo, alerta. Nao le, nao grava cache, nao dispara notificacao.
@@ -30,6 +30,17 @@ public static class Demo
         {
             list.Add(Other("HyperX Alloy FPS", DeviceKind.Keyboard, L.T("Teclado com fio, sem bateria.", "Wired keyboard, no battery.")));
             list.Add(Dev(L.T("Mouse Attack Shark", "Attack Shark mouse"), DeviceKind.Mouse, "Dongle", BatteryReading.NoData(L.T("mouse parado não transmite; mexa nele e atualize", "an idle mouse doesn’t transmit; move it and refresh"))));
+            return new RefreshResult { Devices = list };
+        }
+
+        // Dois controles iguais e um mouse nas duas conexoes (2026-12-18).
+        if (variant == "duas")
+        {
+            list.Add(Dev("Attack Shark R1", DeviceKind.Mouse, "Dongle", BatteryReading.Percentage(70, observedUtc: now.AddMinutes(-20))));
+            list.Add(Dev("R1mouse1", DeviceKind.Mouse, "Bluetooth", BatteryReading.Percentage(68), live: true) with { Key = "bt:demo" });
+            list.Add(Dev("DualSense 1 (PS5)", DeviceKind.Gamepad, "Cabo", BatteryReading.Percentage(65, chargeText: L.T("carregando", "charging"))));
+            list.Add(Dev("DualSense 2 (PS5)", DeviceKind.Gamepad, "Bluetooth", BatteryReading.Percentage(35)));
+            list.Add(Dev("Moondrop Space Travel", DeviceKind.Headset, "Bluetooth", BatteryReading.Percentage(100), live: true));
             return new RefreshResult { Devices = list };
         }
 

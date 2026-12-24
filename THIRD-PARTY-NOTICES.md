@@ -26,7 +26,7 @@ Licensed under the MIT License (text below).
 
 ### .NET (runtime, WPF and Windows Forms)
 
-The installed app carries the .NET 8 runtime (self-contained build).
+The installed app carries the .NET 10 runtime (self-contained build).
 https://github.com/dotnet/runtime, https://github.com/dotnet/wpf,
 https://github.com/dotnet/winforms
 
