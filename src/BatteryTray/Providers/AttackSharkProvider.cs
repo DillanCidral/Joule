@@ -4,7 +4,8 @@ using BatteryTray.Interop;
 namespace BatteryTray.Providers;
 
 /// <summary>
-/// Mouses Attack Shark (e o Delux M600 Pro) pelo receptor 1D57:FA60.
+/// Mouses Attack Shark (e o Delux M600 Pro) pelo receptor 1D57:FA60 (e cabos
+/// 1D57:FA61, 1D57:FA55 e 1D57:212C do G3 Pro, modelo 0x0E).
 /// SOMENTE LEITURA: nao ha comando algum a enviar, o mouse transmite sozinho na
 /// colecao 0x000A do dongle.
 ///
@@ -38,6 +39,8 @@ public sealed class AttackSharkProvider : IBatteryProvider, IPassiveListenerProv
     private const ushort PidDongle8K = 0xFA65;
     private const ushort PidCable = 0xFA61;
     private const ushort PidCableX11 = 0xFA55;
+    /// <summary>Cabo USB-C do Attack Shark G3 Pro: envia 03 0E 40 03 NN, mas o byte de nivel congela durante a carga.</summary>
+    private const ushort PidCableG3Pro = 0x212C;
 
     /// <summary>Modelo pelo byte 1; Tenths = n x 10 (R1, X6), senao n ja e' %.</summary>
     private static readonly Dictionary<byte, (string Name, bool Tenths)> Models = new()
@@ -46,6 +49,7 @@ public sealed class AttackSharkProvider : IBatteryProvider, IPassiveListenerProv
         [0x85] = ("Attack Shark X6", true),
         [0x55] = ("Attack Shark X11", false),
         [0x07] = ("Attack Shark X11 SE", false),
+        [0x0E] = ("Attack Shark G3 Pro", false), // direct 0..100% on 1D57:FA60; frozen while charging on cable 1D57:212C
         [0x20] = ("Delux M600 Pro", false),
         [0x24] = ("Attack Shark V6", false), // visto aqui so em 100% (03 24 41 01 64), em % direto
         [0x30] = ("M900 Pro 8K", false), // receptor FA65: 03 30 40 01 53 com 83% informado (#157) e n = 93 (#64); n > 10, entao e' % direto
@@ -73,13 +77,16 @@ public sealed class AttackSharkProvider : IBatteryProvider, IPassiveListenerProv
         (Vid, PidDongle8K),
         (Vid, PidCable),
         (Vid, PidCableX11),
+        (Vid, PidCableG3Pro),
     };
 
     // Dongle e cabo sao o mesmo mouse: uma unica linha na UI.
     public string LogicalKey(ushort vid, ushort pid) => "attackshark:r1";
 
     public string DisplayName(ReadContext ctx) =>
-        _listener.LastReport is { Length: > 1 } r && Models.TryGetValue(r[1], out var m) ? m.Name : "Mouse Attack Shark";
+        _listener.LastReport is { Length: > 1 } r && Models.TryGetValue(r[1], out var m) ? m.Name
+        : ctx.IsPresent(Vid, PidCableG3Pro) ? "Attack Shark G3 Pro"
+        : "Mouse Attack Shark";
 
     public void EnsureListening(IReadOnlyList<HidCollection> collections) => _listener.Ensure(collections);
 
@@ -98,7 +105,7 @@ public sealed class AttackSharkProvider : IBatteryProvider, IPassiveListenerProv
     public BatteryReading Read(ReadContext ctx)
     {
         // Mouse no cabo: o dongle 2.4GHz para de transmitir neste estado.
-        if (ctx.IsPresent(Vid, PidCable) || ctx.IsPresent(Vid, PidCableX11))
+        if (ctx.IsPresent(Vid, PidCable) || ctx.IsPresent(Vid, PidCableX11) || ctx.IsPresent(Vid, PidCableG3Pro))
             return BatteryReading.Charging(L.T("carregando; no cabo o dongle 2.4 GHz não transmite", "charging; when wired the 2.4 GHz dongle doesn’t transmit"));
 
         var collection = ctx.Find(Vid, PidDongle).Concat(ctx.Find(Vid, PidDongle8K))

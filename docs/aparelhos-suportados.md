@@ -18,6 +18,8 @@ quer dizer que cada consulta do protocolo é enviada uma vez por leitura (veja o
 |---|---|---|---|
 | Attack Shark R1 | dongle | escuta | Atualiza sozinho enquanto o mouse está acordado. Mouse parado não manda nada |
 | Attack Shark R1 | cabo | presença | Mostra "carregando", sem percentual |
+| Attack Shark G3 Pro | dongle (`1D57:FA60`, modelo `0x0E`) | escuta | Percentual direto (`0..100%`) enquanto o mouse está acordado; parado não manda nada. Confirmado no aparelho real |
+| Attack Shark G3 Pro | cabo (`1D57:212C`) | presença | Mostra "carregando", sem percentual (o byte de nível congela durante a carga). Confirmado no aparelho real |
 | Attack Shark V6 | dongle | escuta | Visto só em 100% até agora (o mouse manda uma mensagem de "cheio"); níveis menores seguem o formato do X11, mas não foram testados |
 | Rapoo MT760 Mini | dongle | escuta | O mouse só informa com o programa da Rapoo aberto; sem ele, o Joule mostra o último valor com a idade |
 | Razer BlackShark V3 | dongle | pergunta | Pergunta uma vez por leitura (conferido no aparelho); entre leituras guarda o que o fone informou sozinho, com a idade |
