@@ -10,6 +10,7 @@ public static class Known
     {
         ["1D57:FA60"] = L.T("Mouse Attack Shark (dongle 2.4GHz)", "Attack Shark mouse (2.4 GHz receiver)"),
         ["1D57:FA61"] = L.T("Mouse Attack Shark (cabo)", "Attack Shark mouse (wired)"),
+        ["1D57:212C"] = "Attack Shark G3 Pro",
         ["24AE:1871"] = "Rapoo MT760 Mini",
         ["1532:057A"] = "Razer BlackShark V3",
         ["373B:10F0"] = "ATK 1K DONGLE-PAW",
@@ -49,6 +50,7 @@ public static class Known
         ["1D57:FA60"] = DeviceKind.Mouse,
         ["1D57:FA65"] = DeviceKind.Mouse,
         ["1D57:FA61"] = DeviceKind.Mouse,
+        ["1D57:212C"] = DeviceKind.Mouse,
         ["24AE:1871"] = DeviceKind.Mouse,
         ["1532:057A"] = DeviceKind.Headset,
         ["0B05:1B84"] = DeviceKind.Headset, // ROG Pelta receiver
@@ -72,6 +74,7 @@ public static class Known
     {
         "054C:0CE6", // DualSense: so o cabo entrega bateria
         "1D57:FA61", // Attack Shark plugado no cabo
+        "1D57:212C", // Attack Shark G3 Pro plugado no cabo
     };
 
     public static DeviceKind Kind(ushort vid, ushort pid) =>

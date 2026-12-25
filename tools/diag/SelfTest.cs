@@ -67,6 +67,24 @@ internal static partial class SelfTest
         Null("shark V6 evento 41 so vale com 100", AttackSharkProvider.ParsePercent(B(0x03, 0x24, 0x41, 0x01, 80)));
         Null("shark evento 41 so vale no V6", AttackSharkProvider.ParsePercent(B(0x03, 0x55, 0x41, 0x01, 100)));
         Null("shark X3 sem escala conhecida", AttackSharkProvider.ParsePercent(B(0x03, 0x4D, 0x40, 0x01, 8)));
+        Eq("shark G3 Pro 100%", 100, AttackSharkProvider.ParsePercent(Hex("03 0E 40 01 64")));
+        Eq("shark G3 Pro 75%", 75, AttackSharkProvider.ParsePercent(Hex("03 0E 40 01 4B")));
+        Eq("shark G3 Pro 0%", 0, AttackSharkProvider.ParsePercent(Hex("03 0E 40 01 00")));
+        Null("shark G3 Pro acima de 100 rejeitado", AttackSharkProvider.ParsePercent(Hex("03 0E 40 01 65")));
+        Null("shark G3 Pro flag 03 (carregando) rejeitada", AttackSharkProvider.ParsePercent(Hex("03 0E 40 03 50")));
+        Null("shark G3 Pro evento 41 rejeitado", AttackSharkProvider.ParsePercent(Hex("03 0E 41 01 64")));
+        using (var g3Cable = new AttackSharkProvider())
+        {
+            var cableCol = new HidCollection { Path = "g3-cable", Vid = 0x1D57, Pid = 0x212C, UsagePage = 0x000A, InputLen = 5 };
+            var dongleCol = new HidCollection { Path = "g3-dongle", Vid = 0x1D57, Pid = 0xFA60, UsagePage = 0x000A, InputLen = 5 };
+            var cableOnlyCtx = new ReadContext { AllCollections = new[] { cableCol }, Claimed = new[] { cableCol }, Settings = new Settings() };
+            var bothCtx = new ReadContext { AllCollections = new[] { dongleCol, cableCol }, Claimed = new[] { dongleCol, cableCol }, Settings = new Settings() };
+            Check("shark G3 Pro cabo: nome direto sem relatorio do dongle", g3Cable.DisplayName(cableOnlyCtx) == "Attack Shark G3 Pro");
+            Check("shark G3 Pro cabo: carregando sem percentual", g3Cable.Read(cableOnlyCtx) is { Status: ReadingStatus.Charging, Percent: null });
+            Check("shark G3 Pro dongle+cabo: prioridade para carregando sem percentual", g3Cable.Read(bothCtx) is { Status: ReadingStatus.Charging, Percent: null });
+            Check("shark G3 Pro dongle e cabo compartilham a mesma LogicalKey", g3Cable.LogicalKey(0x1D57, 0x212C) == g3Cable.LogicalKey(0x1D57, 0xFA60));
+            Check("shark G3 Pro cabo: icone de mouse e origem Cabo em Known", Known.Kind(0x1D57, 0x212C) == DeviceKind.Mouse && Known.Origin(0x1D57, 0x212C) == "Cabo");
+        }
 
         // --- AJAZZ, Rapoo VT9, Lamzu ---
         var ajz = new byte[63]; ajz[0] = 0x30; ajz[7] = 58; ajz[8] = 1;
@@ -438,6 +456,7 @@ internal static partial class SelfTest
         Check("1D57:FA60 -> AttackShark", registry.Resolve(0x1D57, 0xFA60)?.Name == "AttackShark");
         Check("1D57:FA61 -> AttackShark", registry.Resolve(0x1D57, 0xFA61)?.Name == "AttackShark");
         Check("1D57:FA65 (receptor 8K, #157) -> AttackShark", registry.Resolve(0x1D57, 0xFA65)?.Name == "AttackShark");
+        Check("1D57:212C (Attack Shark G3 Pro cabo) -> AttackShark", registry.Resolve(0x1D57, 0x212C)?.Name == "AttackShark");
         Check("24AE:1871 -> Rapoo", registry.Resolve(0x24AE, 0x1871)?.Name == "Rapoo");
         Check("1532:057A -> BlackShark", registry.Resolve(0x1532, 0x057A)?.Name == "BlackShark");
         Check("054C:0CE6 -> DualSense", registry.Resolve(0x054C, 0x0CE6)?.Name == "DualSense");
